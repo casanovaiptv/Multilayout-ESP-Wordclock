@@ -59,7 +59,7 @@ RTC_Type RTC;
 #include "I2CBus.h"
 #include "Led.h"
 #include "Mqtt.h"
-#include "Network.h"
+#include "ClockNetwork.h"
 #include "TransitionTypes/Transition.h"
 
 Transition *transition;
@@ -67,7 +67,7 @@ SecondsFrame secondsFrame;
 Led led;
 ClockWork clockWork;
 Mqtt mqtt(clockWork);
-Network network;
+ClockNetwork network;
 
 void setDefaultHardwarePins();
 bool hardwarePinsAreValid();
@@ -86,7 +86,7 @@ void deleteActiveLedStrip() {
 #include "I2CBus.hpp"
 #include "Led.hpp"
 #include "Mqtt.hpp"
-#include "Network.hpp"
+#include "ClockNetwork.hpp"
 #include "Symbols.h"
 #include "TransitionTypes/Transition.hpp"
 #include "WiFi.hpp"
@@ -681,9 +681,11 @@ void setup() {
     //-------------------------------------
     // mDNS
     //-------------------------------------
+#ifndef TIMEGRID_MATTER
     MDNS.begin(G.hostname);
     MDNS.addService("http", "tcp", 80);
     MDNS.addService("ota", "tcp", 81);
+#endif
 
     //-------------------------------------
     Serial.println("--------------------------------------");
@@ -768,6 +770,41 @@ void setup() {
 // Start loop()
 //------------------------------------------------------------------------------
 
+#ifdef TIMEGRID_MATTER
+void updateMatterLight() {
+    static uint8_t lastBrightness = 127;
+    static matterClock::LightState reported{};
+    matterClock::LightState change{};
+    if (matterClock::receive(change)) {
+        if (change.on != led.getState()) {
+            led.setState(change.on);
+        }
+        G.color[Foreground] = HsbColor(change.hue / 254.0f,
+                                      change.saturation / 254.0f,
+                                      change.on ? change.brightness / 254.0f : 0.0f);
+        lastBrightness = change.brightness;
+        reported = change;
+        parametersChanged = true;
+    }
+
+    const HsbColor &color = G.color[Foreground];
+    if (color.B > 0) {
+        lastBrightness = lroundf(color.B * 254);
+    }
+    const matterClock::LightState current{
+        led.getState(), uint8_t(lroundf(color.H * 254)),
+        uint8_t(lroundf(color.S * 254)), lastBrightness};
+    matterClock::begin(current);
+    if (current.on != reported.on || current.hue != reported.hue ||
+        current.saturation != reported.saturation ||
+        current.brightness != reported.brightness) {
+        if (matterClock::publish(current)) {
+            reported = current;
+        }
+    }
+}
+#endif
+
 void loop() {
 
     //------------------------------------------------
@@ -842,4 +879,7 @@ void loop() {
     // Clockwork
     //------------------------------------------------
     clockWork.loop(tm);
+#ifdef TIMEGRID_MATTER
+    updateMatterLight();
+#endif
 }

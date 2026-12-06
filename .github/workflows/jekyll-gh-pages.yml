@@ -46,6 +46,13 @@ jobs:
           python -m pip install platformio
           pio run -e ESP32 -e ESP32S3
           python docs/install/package_esp32.py
+      - name: Build and package the ESP32-S3 Matter test firmware
+        env:
+          PLATFORMIO_CORE_DIR: ${{ runner.temp }}/platformio-matter
+        run: |
+          rm -f include/WebPageContent.gen.inc
+          pio run -e ESP32S3Matter
+          python docs/install/package_esp32.py --matter
       - name: Add installer to existing Jekyll site
         run: |
           sudo chown -R "$(id -u):$(id -g)" _site

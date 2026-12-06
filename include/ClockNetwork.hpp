@@ -1,34 +1,34 @@
-#include "Network.h"
+#include "ClockNetwork.h"
 
 #include <WiFiManager.h>
 
 WiFiManager wifiManager(Serial);
 
-void Network::info() {
+void ClockNetwork::info() {
 #if WIFI_VERBOSE
     WiFi.printDiag(Serial);
 #endif
 }
 
-int Network::getQuality() {
+int ClockNetwork::getQuality() {
     int rssi = WiFi.RSSI();
     return wifiManager.getRSSIasQuality(rssi);
 }
 
-void Network::rtcMode() { wifiManager.setConfigPortalTimeout(120); }
+void ClockNetwork::rtcMode() { wifiManager.setConfigPortalTimeout(120); }
 
-void Network::disable() { wifiManager.disconnect(); }
+void ClockNetwork::disable() { wifiManager.disconnect(); }
 
-void Network::reboot() { wifiManager.reboot(); }
+void ClockNetwork::reboot() { wifiManager.reboot(); }
 
-void Network::resetSettings() {
+void ClockNetwork::resetSettings() {
     wifiManager.resetSettings();
     wifiManager.reboot();
 }
 
-String Network::getSSID() { return wifiManager.getWiFiSSID(); }
+String ClockNetwork::getSSID() { return wifiManager.getWiFiSSID(); }
 
-void Network::setup(const char *hostname) {
+void ClockNetwork::setup(const char *hostname) {
     wifiManager.setHostname(hostname);
 #if MANUAL_WIFI_SETTINGS
     wifiManager.preloadWiFi(WIFI_SSID, WIFI_PASSWORD);
@@ -42,7 +42,7 @@ void Network::setup(const char *hostname) {
     // explicitly disable AP, esp defaults to STA+AP
     if (!wifiManager.getConfigPortalActive())
         WiFi.enableAP(false);
-    Network::info();
+    ClockNetwork::info();
 }
 
-void Network::loop() { wifiManager.process(); }
+void ClockNetwork::loop() { wifiManager.process(); }

@@ -1060,3 +1060,7 @@ input:checked + .slider::before {
         grid-template-columns: 1fr 1fr;
     }
 }
+
+#matter-settings:not([data-matter-build="ESP32S3Matter"]) {
+    display: none;
+}

@@ -1,9 +1,9 @@
 #pragma once
 
-class Network {
+class ClockNetwork {
 public:
-    Network(/* args */) = default;
-    ~Network() = default;
+    ClockNetwork(/* args */) = default;
+    ~ClockNetwork() = default;
 
     void info();
     int getQuality();

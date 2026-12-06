@@ -1,4 +1,16 @@
 let TRANSLATION_DE_DE = {
+	"matter": {
+		"connecting": "Warte auf die Verbindung zur Uhr.",
+		"offline": "Keine Verbindung zur Uhr.",
+		"waiting": "Matter startet.",
+		"failed": "Matter konnte nicht gestartet werden.",
+		"title": "Matter · WLAN",
+		"pair": "Kopplungscode anzeigen",
+		"instructions": "In Apple Home unter „Gerät hinzufügen“ den Kopplungscode manuell eingeben.",
+		"paired": "Gekoppelt",
+		"ready": "Bereit zur Kopplung",
+		"unavailable": "Matter ist gerade nicht zur Kopplung bereit."
+	},
 	"hardware": {
 		"title": "Hardware",
 		"ring": "Sekundenring",

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "MatterClock.h"
 #include "SensitiveData.h"
 #include "WebPageContent.h"
 #include "WebSocketsServer.h"
@@ -59,7 +60,8 @@ public:
                 "HTTP/1.1 200 OK\r\n"
                 "Server: arduino-WebSocket-Server\r\n"
                 "Content-Type: text/html\r\n"
-                "Content-Encoding: gzip\r\n" // <--- CRITICAL FOR GZIP
+                "Content-Encoding: gzip\r\n"
+                "Cache-Control: no-store\r\n"
                 //--                    "Content-Length: 32\r\n"
                 "Connection: close\r\n"
                 //--                    "Sec-WebSocket-Version: 13\r\n"
@@ -210,6 +212,15 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
         }
 
         uint8_t command = split(payload, 0);
+        if (length == 3 && (command == COMMAND_REQUEST_MATTER_STATUS ||
+                            command == COMMAND_REQUEST_MATTER_PAIRING)) {
+#ifdef TIMEGRID_MATTER
+            String status = matterClock::statusMessage(
+                command == COMMAND_REQUEST_MATTER_PAIRING);
+            webSocket.sendTXT(num, status);
+#endif
+            return;
+        }
         G.param1 = 0;
 
         switch (command) {

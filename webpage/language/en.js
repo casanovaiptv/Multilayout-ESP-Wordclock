@@ -1,4 +1,16 @@
 let TRANSLATION_EN_US = {
+	"matter": {
+		"connecting": "Waiting for the clock connection.",
+		"offline": "The clock is disconnected.",
+		"waiting": "Matter is starting.",
+		"failed": "Matter could not start.",
+		"title": "Matter · Wi-Fi",
+		"pair": "Show pairing code",
+		"instructions": "In Apple Home, choose Add Accessory and enter the pairing code manually.",
+		"paired": "Paired",
+		"ready": "Ready to pair",
+		"unavailable": "Matter is temporarily unavailable for pairing."
+	},
 	"hardware": {
 		"title": "Hardware",
 		"ring": "Seconds ring",

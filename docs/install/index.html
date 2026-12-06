@@ -16,6 +16,7 @@
     <div class="boards">
       <label class="board"><input type="radio" name="board" value="esp32" checked> <strong>ESP32</strong><small>NodeMCU / DevKit</small></label>
       <label class="board"><input type="radio" name="board" value="esp32s3"> <strong>ESP32-S3</strong><small>N16R8 · 16 MB Flash</small></label>
+      <label class="board"><input type="radio" name="board" value="esp32s3-matter"> <strong>ESP32-S3 Matter-Test</strong><small>N16R8 · 16 MB Flash · Matter über WLAN</small></label>
     </div>
     <p id="status" role="status">Firmware-Paket wird geprüft …</p>
     <div id="installer" hidden>
@@ -28,7 +29,8 @@
 <script>
 const boards = {
   esp32: { family: "ESP32", directory: "./", bootOffset: 0x1000 },
-  esp32s3: { family: "ESP32-S3", directory: "./esp32s3/", bootOffset: 0 }
+  esp32s3: { family: "ESP32-S3", directory: "./esp32s3/", bootOffset: 0 },
+  "esp32s3-matter": { family: "ESP32-S3", directory: "./esp32s3-matter/", bootOffset: 0, label: "ESP32-S3 Matter-Test" }
 };
 const status = document.getElementById("status");
 const installer = document.getElementById("installer");
@@ -37,7 +39,7 @@ const downloads = document.getElementById("downloads");
 const version = document.getElementById("version");
 let currentLoad = 0;
 
-async function loadBoard({ family, directory, bootOffset }) {
+async function loadBoard({ family, directory, bootOffset, label = family }) {
   const request = ++currentLoad;
   const manifestPath = directory + "manifest.json";
   const offsets = {
@@ -47,7 +49,7 @@ async function loadBoard({ family, directory, bootOffset }) {
   installer.hidden = true;
   downloads.replaceChildren();
   version.textContent = "…";
-  status.textContent = family + " wird geprüft …";
+  status.textContent = label + " wird geprüft …";
 
   try {
     const response = await fetch(manifestPath, { cache: "no-store" });
@@ -73,11 +75,11 @@ async function loadBoard({ family, directory, bootOffset }) {
       const link = document.createElement("a");
       link.href = directory + part.path;
       link.download = "";
-      link.textContent = family + " · " + part.path;
+      link.textContent = label + " · " + part.path;
       downloads.appendChild(link);
     }
     installButton.setAttribute("manifest", manifestPath);
-    status.textContent = family + "-Firmware verfügbar.";
+    status.textContent = label + "-Firmware verfügbar.";
     installer.hidden = false;
   } catch (error) {
     if (request === currentLoad) status.textContent = "Installation gesperrt: " + error.message;

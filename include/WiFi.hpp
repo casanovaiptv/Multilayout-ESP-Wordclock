@@ -79,10 +79,10 @@ void WiFiEvent(WiFiEvent_t event) {
 #elif defined(ESP32)
 void WiFiEvent(WiFiEvent_t event, WiFiEventInfo_t info) {
     switch (event) {
-    case SYSTEM_EVENT_STA_GOT_IP:
+    case ARDUINO_EVENT_WIFI_STA_GOT_IP:
         handleWiFiEvent("GOT_IP", WiFi.localIP());
         break;
-    case SYSTEM_EVENT_STA_DISCONNECTED:
+    case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
         handleWiFiEvent("DISCONNECTED", IPAddress());
         break;
     default:

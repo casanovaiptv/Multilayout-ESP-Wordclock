@@ -6,6 +6,9 @@ let websocket;
 let hardwareLoaded = false;
 let calibrationActive = false;
 let hardwareAction = "";
+let matterSupported = false;
+let matterPairing = false;
+let matterStatusTimer;
 let ipEsp = "ws://192.168.4.1";
 let debug = true;
 let command = 1;
@@ -84,7 +87,9 @@ const CMD = {
 	REQ_TRANSITION: 204,
 	REQ_MQTT_VALUES: 205,
 	REQ_BIRTHDAYS: 206,
-	REQ_I2C_SCAN: 207
+	REQ_I2C_SCAN: 207,
+	REQ_MATTER_STATUS: 208,
+	REQ_MATTER_PAIRING: 209
 };
 
 /**
@@ -256,6 +261,7 @@ function initWebsocket() {
 		sendCmd(CMD.REQ_TRANSITION);
 		sendCmd(CMD.REQ_CONFIG_VALUES);
 		sendHardware("status");
+		if (matterSupported) sendCmd(CMD.REQ_MATTER_STATUS);
 	};
 
 	websocket.onclose = function(event) {
@@ -279,6 +285,7 @@ function initWebsocket() {
 		hardwareLoaded = false;
 		setCalibrationState(false, false);
 		setHardwareStatus("offline");
+		if (matterSupported) showMatterStatus({ status: "offline" });
 
 		debugMessage(`The connection with the websocket was closed (code ${event.code}).`, event);
 	};
@@ -289,9 +296,14 @@ function initWebsocket() {
 
 		let data = JSON.parse(event.data);
 
-		debugMessage(`WebSocket response arrived (command ${data.command}).`, data);
+		if (data.command !== "matter") {
+			debugMessage(`WebSocket response arrived (command ${data.command}).`, data);
+		}
 
 		switch (data.command) {
+			case "matter":
+				showMatterStatus(data);
+				break;
 			case "hardware":
 				receiveHardware(data);
 				break;
@@ -675,6 +687,40 @@ function hideRebootRecommendedBanner() {
 	if (rebootRecommendedEl) rebootRecommendedEl.style.display = "none";
 }
 
+function showMatterStatus(data) {
+	if (!matterSupported) return;
+
+	const status = document.getElementById("matter-status");
+	const pair = document.getElementById("matter-pair");
+	clearTimeout(matterStatusTimer);
+	matterPairing = data.status === "pairing";
+	pair.disabled = !["ready", "pairing", "unavailable"].includes(data.status);
+	if (matterPairing) {
+		delete status.dataset.i18next;
+		status.textContent = data.code;
+		matterStatusTimer = setTimeout(() => {
+			matterPairing = false;
+			sendCmd(CMD.REQ_MATTER_STATUS);
+		}, 180000);
+	} else {
+		status.dataset.i18next = `matter.${data.status}`;
+		status.textContent = i18next.t(status.dataset.i18next);
+	}
+}
+
+function initMatterUi() {
+	const panel = document.getElementById("matter-settings");
+	matterSupported = panel.dataset.matterBuild === "ESP32S3Matter";
+	if (!matterSupported) return;
+
+	document.getElementById("matter-pair").addEventListener("click", () => sendCmd(CMD.REQ_MATTER_PAIRING));
+	setInterval(() => {
+		if (panel.offsetWidth && !document.hidden && !matterPairing) {
+			sendCmd(CMD.REQ_MATTER_STATUS);
+		}
+	}, 4000);
+}
+
 function sendHardware(action, values) {
 	if (!websocket || websocket.readyState !== WebSocket.OPEN) {
 		setHardwareStatus("offline");
@@ -783,6 +829,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
 	initConfigValues();
 	initHardwareForm();
+	initMatterUi();
 	createColorPicker();
 	setSliders();
 	setElementsForFunctionsMenu();

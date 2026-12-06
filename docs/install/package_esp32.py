@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Package the ESP32 and ESP32-S3 builds for ESP Web Tools."""
+"""Package stable or Matter test builds for ESP Web Tools."""
+import argparse
 import hashlib
 import json
 import os
@@ -20,7 +21,7 @@ def read_image(path):
     return path.read_bytes()
 
 
-def package_board(env, family, directory, boot_offset, chip_id, flash_size):
+def package_board(env, family, directory, boot_offset, chip_id, flash_size, build_version=version):
     build = root / ".pio" / "build" / env
     images = [
         ("bootloader.bin", read_image(build / "bootloader.bin"), boot_offset),
@@ -56,7 +57,7 @@ def package_board(env, family, directory, boot_offset, chip_id, flash_size):
         (directory / name).write_bytes(contents)
     manifest = {
         "name": f"Multilayout ESP Wordclock · {family}",
-        "version": version,
+        "version": build_version,
         "new_install_prompt_erase": True,
         "builds": [{
             "chipFamily": family,
@@ -71,6 +72,14 @@ def package_board(env, family, directory, boot_offset, chip_id, flash_size):
     print(f"{env}: packaged {len(images[-1][1]):,} of {app_slot:,} app bytes")
 
 
-package_board("ESP32", "ESP32", output, 0x1000, 0, 2)
-package_board("ESP32S3", "ESP32-S3", output / "esp32s3", 0x0, 9, 4)
-shutil.copy2(root / "docs/install/index.html", output / "index.html")
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--matter", action="store_true", help="Package only the ESP32-S3 Matter test build")
+    args = parser.parse_args()
+    if args.matter:
+        package_board("ESP32S3Matter", "ESP32-S3", output / "esp32s3-matter", 0x0, 9, 4,
+                      build_version=version + "-matter-test")
+    else:
+        package_board("ESP32", "ESP32", output, 0x1000, 0, 2)
+        package_board("ESP32S3", "ESP32-S3", output / "esp32s3", 0x0, 9, 4)
+    shutil.copy2(root / "docs/install/index.html", output / "index.html")
