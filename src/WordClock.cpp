@@ -785,6 +785,16 @@ void updateMatterLight() {
         lastBrightness = change.brightness;
         reported = change;
         parametersChanged = true;
+
+        const HsbColor &foreground = G.color[Foreground];
+        StaticJsonDocument<128> message;
+        message["command"] = "matterLight";
+        message["h"] = lroundf(foreground.H * 360);
+        message["s"] = lroundf(foreground.S * 100);
+        message["v"] = lroundf(foreground.B * 100);
+        String payload;
+        serializeJson(message, payload);
+        webSocket.broadcastTXT(payload);
     }
 
     const HsbColor &color = G.color[Foreground];

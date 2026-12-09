@@ -304,6 +304,10 @@ function initWebsocket() {
 			case "matter":
 				showMatterStatus(data);
 				break;
+			case "matterLight":
+				hsb[0] = [data.h, data.s, data.v];
+				if (colorPosition === 0) setColors();
+				break;
 			case "hardware":
 				receiveHardware(data);
 				break;
