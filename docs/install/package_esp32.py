@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package stable or Matter test builds for ESP Web Tools."""
+"""Package the ESP Web Tools firmware, including the Matter-enabled S3."""
 import argparse
 import hashlib
 import json
@@ -21,11 +21,11 @@ def read_image(path):
     return path.read_bytes()
 
 
-def package_board(env, family, directory, boot_offset, chip_id, flash_size, build_version=version):
+def package_board(env, family, directory, boot_offset, chip_id, flash_size):
     build = root / ".pio" / "build" / env
     firmware = read_image(build / "firmware.bin")
     firmware_name = "firmware.bin"
-    if env == "ESP32S3Matter":
+    if family == "ESP32-S3":
         firmware_name = f"firmware-{hashlib.sha256(firmware).hexdigest()[:16]}.bin"
     images = [
         ("bootloader.bin", read_image(build / "bootloader.bin"), boot_offset),
@@ -63,7 +63,7 @@ def package_board(env, family, directory, boot_offset, chip_id, flash_size, buil
         (directory / "firmware.bin").write_bytes(firmware)
     manifest = {
         "name": f"Multilayout ESP Wordclock · {family}",
-        "version": build_version,
+        "version": version,
         "new_install_prompt_erase": True,
         "builds": [{
             "chipFamily": family,
@@ -80,11 +80,10 @@ def package_board(env, family, directory, boot_offset, chip_id, flash_size, buil
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--matter", action="store_true", help="Package only the ESP32-S3 Matter test build")
+    parser.add_argument("--matter", action="store_true", help="Package the Matter build as the regular ESP32-S3 firmware")
     args = parser.parse_args()
     if args.matter:
-        package_board("ESP32S3Matter", "ESP32-S3", output / "esp32s3-matter", 0x0, 9, 4,
-                      build_version=version + "-matter-qr")
+        package_board("ESP32S3Matter", "ESP32-S3", output / "esp32s3", 0x0, 9, 4)
     else:
         package_board("ESP32", "ESP32", output, 0x1000, 0, 2)
         package_board("ESP32S3", "ESP32-S3", output / "esp32s3", 0x0, 9, 4)

@@ -15,8 +15,7 @@
 <section class="panel"><div class="eyebrow">FIRMWARE <span id="version">…</span></div><h2>Installiere deine Wortuhr</h2><p>Verbinde deinen Controller per USB und wähle das passende Modell.</p>
     <div class="boards">
       <label class="board"><input type="radio" name="board" value="esp32" checked> <strong>ESP32</strong><small>NodeMCU / DevKit</small></label>
-      <label class="board"><input type="radio" name="board" value="esp32s3"> <strong>ESP32-S3</strong><small>N16R8 · 16 MB Flash</small></label>
-      <label class="board"><input type="radio" name="board" value="esp32s3-matter"> <strong>ESP32-S3 Matter-Test</strong><small>N16R8 · 16 MB Flash · Matter über WLAN</small></label>
+      <label class="board"><input type="radio" name="board" value="esp32s3"> <strong>ESP32-S3</strong><small>N16R8 · 16 MB Flash · Matter über WLAN</small></label>
     </div>
     <p id="status" role="status">Firmware-Paket wird geprüft …</p>
     <div id="installer" hidden>
@@ -29,8 +28,7 @@
 <script>
 const boards = {
   esp32: { family: "ESP32", directory: "./", bootOffset: 0x1000 },
-  esp32s3: { family: "ESP32-S3", directory: "./esp32s3/", bootOffset: 0 },
-  "esp32s3-matter": { family: "ESP32-S3", directory: "./esp32s3-matter/", bootOffset: 0, label: "ESP32-S3 Matter-Test", fingerprintedFirmware: true }
+  esp32s3: { family: "ESP32-S3", directory: "./esp32s3/", bootOffset: 0, fingerprintedFirmware: true }
 };
 const status = document.getElementById("status");
 const installer = document.getElementById("installer");
