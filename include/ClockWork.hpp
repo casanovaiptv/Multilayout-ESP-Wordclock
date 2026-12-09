@@ -326,11 +326,11 @@ void ClockWork::initLedStrip(uint8_t num) {
     using LedMethod = NeoEsp32Rmt0Ws2812xMethod;
 #endif
     if (num == Grbw) {
-        activeLedStrip = new RgbwLedStripAdapter<LedMethod>(
-            ledCount, G.hardwarePins.led);
+        activeLedStrip =
+            new RgbwLedStripAdapter<LedMethod>(ledCount, G.hardwarePins.led);
     } else {
-        activeLedStrip = new RgbLedStripAdapter<LedMethod>(
-            ledCount, G.hardwarePins.led);
+        activeLedStrip =
+            new RgbLedStripAdapter<LedMethod>(ledCount, G.hardwarePins.led);
     }
 #endif
 }
