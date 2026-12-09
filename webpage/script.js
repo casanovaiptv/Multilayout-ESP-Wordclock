@@ -691,6 +691,31 @@ function hideRebootRecommendedBanner() {
 	if (rebootRecommendedEl) rebootRecommendedEl.style.display = "none";
 }
 
+function showMatterQr(modules) {
+	const canvas = document.getElementById("matter-qr");
+	canvas.hidden = true;
+	canvas.width = canvas.height = 0;
+	if (typeof modules !== "string") return;
+	const size = Math.sqrt(modules.length);
+	if (![21, 25, 29, 33].includes(size) || /[^01]/.test(modules)) return;
+
+	const margin = 4;
+	const scale = 6;
+	canvas.width = canvas.height = (size + margin * 2) * scale;
+	const context = canvas.getContext("2d");
+	if (!context) return;
+	context.fillStyle = "#fff";
+	context.fillRect(0, 0, canvas.width, canvas.height);
+	context.fillStyle = "#000";
+	for (let index = 0; index < modules.length; ++index) {
+		if (modules[index] !== "1") continue;
+		const column = index % size;
+		const row = Math.floor(index / size);
+		context.fillRect((column + margin) * scale, (row + margin) * scale, scale, scale);
+	}
+	canvas.hidden = false;
+}
+
 function showMatterStatus(data) {
 	if (!matterSupported) return;
 
@@ -698,12 +723,13 @@ function showMatterStatus(data) {
 	const pair = document.getElementById("matter-pair");
 	clearTimeout(matterStatusTimer);
 	matterPairing = data.status === "pairing";
+	showMatterQr(matterPairing ? data.qr : null);
 	pair.disabled = !["ready", "pairing", "unavailable"].includes(data.status);
 	if (matterPairing) {
 		delete status.dataset.i18next;
 		status.textContent = data.code;
 		matterStatusTimer = setTimeout(() => {
-			matterPairing = false;
+			showMatterStatus({ status: "waiting" });
 			sendCmd(CMD.REQ_MATTER_STATUS);
 		}, 180000);
 	} else {

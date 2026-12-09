@@ -6,7 +6,8 @@ let TRANSLATION_DE_DE = {
 		"failed": "Matter konnte nicht gestartet werden.",
 		"title": "Matter · WLAN",
 		"pair": "Kopplungscode anzeigen",
-		"instructions": "In Apple Home unter „Gerät hinzufügen“ den Kopplungscode manuell eingeben.",
+		"qr": "Matter-QR-Code zur Kopplung",
+		"instructions": "In Apple Home unter „Gerät hinzufügen“ den QR-Code scannen oder den Zahlencode eingeben.",
 		"paired": "Gekoppelt",
 		"ready": "Bereit zur Kopplung",
 		"unavailable": "Matter ist gerade nicht zur Kopplung bereit."

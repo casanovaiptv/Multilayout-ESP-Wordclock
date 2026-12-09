@@ -11,6 +11,8 @@
 #include <esp_random.h>
 #include <freertos/queue.h>
 #include <platform/PlatformManager.h>
+#include <qrcode.h>
+#include <setup_payload/OnboardingCodesUtil.h>
 
 namespace matterClock {
 namespace {
@@ -23,6 +25,39 @@ bool publishing = false; // Accessed only while the CHIP stack is locked.
 bool attempted = false;
 bool startFailed = false;
 std::atomic<bool> ready{false};
+
+constexpr int PairingQrMaxVersion = 4;
+constexpr int PairingQrMaxSize = 17 + 4 * PairingQrMaxVersion;
+char pairingQrModules[PairingQrMaxSize * PairingQrMaxSize + 1];
+
+void capturePairingQr(esp_qrcode_handle_t qr) {
+    const int size = esp_qrcode_get_size(qr);
+    if (size < 21 || size > PairingQrMaxSize) return;
+    for (int y = 0; y < size; ++y) {
+        for (int x = 0; x < size; ++x) {
+            pairingQrModules[y * size + x] =
+                esp_qrcode_get_module(qr, x, y) ? '1' : '0';
+        }
+    }
+    pairingQrModules[size * size] = '\0';
+}
+
+// Called from the clock's WebSocket handler with the Matter stack locked.
+void addPairingQr(JsonDocument &message) {
+    char payloadBuffer[128];
+    chip::MutableCharSpan payload(payloadBuffer, sizeof(payloadBuffer));
+    const chip::RendezvousInformationFlags flags(
+        chip::RendezvousInformationFlag::kOnNetwork);
+    if (GetQRCode(payload, flags) != CHIP_NO_ERROR) return;
+
+    esp_qrcode_config_t config{
+        capturePairingQr, PairingQrMaxVersion, ESP_QRCODE_ECC_MED};
+    pairingQrModules[0] = '\0';
+    if (esp_qrcode_generate(&config, payloadBuffer) == ESP_OK &&
+        pairingQrModules[0]) {
+        message["qr"] = static_cast<const char *>(pairingQrModules);
+    }
+}
 
 class StackLock {
 public:
@@ -102,7 +137,7 @@ bool publish(LightState state) {
 }
 
 String statusMessage(bool pair) {
-    StaticJsonDocument<192> message;
+    StaticJsonDocument<256> message;
     message["command"] = "matter";
     if (WiFi.status() != WL_CONNECTED) {
         message["status"] = "offline";
@@ -127,6 +162,7 @@ String statusMessage(bool pair) {
             if (result == CHIP_NO_ERROR && code.length()) {
                 message["status"] = "pairing";
                 message["code"] = code;
+                addPairingQr(message);
             } else {
                 message["status"] = "unavailable";
             }

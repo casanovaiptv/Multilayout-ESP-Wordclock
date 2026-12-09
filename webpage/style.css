@@ -1064,3 +1064,9 @@ input:checked + .slider::before {
 #matter-settings:not([data-matter-build="ESP32S3Matter"]) {
     display: none;
 }
+
+#matter-qr {
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}

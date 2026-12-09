@@ -6,7 +6,8 @@ let TRANSLATION_EN_US = {
 		"failed": "Matter could not start.",
 		"title": "Matter · Wi-Fi",
 		"pair": "Show pairing code",
-		"instructions": "In Apple Home, choose Add Accessory and enter the pairing code manually.",
+		"qr": "Matter pairing QR code",
+		"instructions": "In Apple Home, choose Add Accessory and scan the QR code or enter the numeric code.",
 		"paired": "Paired",
 		"ready": "Ready to pair",
 		"unavailable": "Matter is temporarily unavailable for pairing."
