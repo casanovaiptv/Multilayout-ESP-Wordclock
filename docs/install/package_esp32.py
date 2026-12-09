@@ -23,11 +23,15 @@ def read_image(path):
 
 def package_board(env, family, directory, boot_offset, chip_id, flash_size, build_version=version):
     build = root / ".pio" / "build" / env
+    firmware = read_image(build / "firmware.bin")
+    firmware_name = "firmware.bin"
+    if env == "ESP32S3Matter":
+        firmware_name = f"firmware-{hashlib.sha256(firmware).hexdigest()[:16]}.bin"
     images = [
         ("bootloader.bin", read_image(build / "bootloader.bin"), boot_offset),
         ("partitions.bin", read_image(build / "partitions.bin"), 0x8000),
         ("boot_app0.bin", read_image(boot_app), 0xE000),
-        ("firmware.bin", read_image(build / "firmware.bin"), 0x10000),
+        (firmware_name, firmware, 0x10000),
     ]
     for image, next_image in zip(images, images[1:]):
         name, contents, offset = image
@@ -55,6 +59,8 @@ def package_board(env, family, directory, boot_offset, chip_id, flash_size, buil
     directory.mkdir(parents=True, exist_ok=True)
     for name, contents, _ in images:
         (directory / name).write_bytes(contents)
+    if firmware_name != "firmware.bin":
+        (directory / "firmware.bin").write_bytes(firmware)
     manifest = {
         "name": f"Multilayout ESP Wordclock · {family}",
         "version": build_version,
