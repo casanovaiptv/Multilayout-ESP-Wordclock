@@ -32,7 +32,8 @@ char pairingQrModules[PairingQrMaxSize * PairingQrMaxSize + 1];
 
 void capturePairingQr(esp_qrcode_handle_t qr) {
     const int size = esp_qrcode_get_size(qr);
-    if (size < 21 || size > PairingQrMaxSize) return;
+    if (size < 21 || size > PairingQrMaxSize)
+        return;
     for (int y = 0; y < size; ++y) {
         for (int x = 0; x < size; ++x) {
             pairingQrModules[y * size + x] =
@@ -48,10 +49,11 @@ void addPairingQr(JsonDocument &message) {
     chip::MutableCharSpan payload(payloadBuffer, sizeof(payloadBuffer));
     const chip::RendezvousInformationFlags flags(
         chip::RendezvousInformationFlag::kOnNetwork);
-    if (GetQRCode(payload, flags) != CHIP_NO_ERROR) return;
+    if (GetQRCode(payload, flags) != CHIP_NO_ERROR)
+        return;
 
-    esp_qrcode_config_t config{
-        capturePairingQr, PairingQrMaxVersion, ESP_QRCODE_ECC_MED};
+    esp_qrcode_config_t config{capturePairingQr, PairingQrMaxVersion,
+                               ESP_QRCODE_ECC_MED};
     pairingQrModules[0] = '\0';
     if (esp_qrcode_generate(&config, payloadBuffer) == ESP_OK &&
         pairingQrModules[0]) {
