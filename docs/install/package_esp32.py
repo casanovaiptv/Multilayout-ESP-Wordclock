@@ -78,7 +78,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.matter:
         package_board("ESP32S3Matter", "ESP32-S3", output / "esp32s3-matter", 0x0, 9, 4,
-                      build_version=version + "-matter-test")
+                      build_version=version + "-matter-rmt-fix")
     else:
         package_board("ESP32", "ESP32", output, 0x1000, 0, 2)
         package_board("ESP32S3", "ESP32-S3", output / "esp32s3", 0x0, 9, 4)

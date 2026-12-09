@@ -319,11 +319,17 @@ void ClockWork::initLedStrip(uint8_t num) {
 #if defined(ESP32)
     pinMode(G.hardwarePins.led, OUTPUT);
 #endif
+#ifdef TIMEGRID_MATTER
+    // Arduino 3 links the current RMT driver. Use LCD DMA for the LED strip.
+    using LedMethod = NeoEsp32LcdX8Ws2812xMethod;
+#else
+    using LedMethod = NeoEsp32Rmt0Ws2812xMethod;
+#endif
     if (num == Grbw) {
-        activeLedStrip = new RgbwLedStripAdapter<NeoEsp32Rmt0Ws2812xMethod>(
+        activeLedStrip = new RgbwLedStripAdapter<LedMethod>(
             ledCount, G.hardwarePins.led);
     } else {
-        activeLedStrip = new RgbLedStripAdapter<NeoEsp32Rmt0Ws2812xMethod>(
+        activeLedStrip = new RgbLedStripAdapter<LedMethod>(
             ledCount, G.hardwarePins.led);
     }
 #endif
