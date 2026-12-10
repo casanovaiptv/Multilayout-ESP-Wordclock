@@ -1,0 +1,37 @@
+name: Publish Time Grid 5.2.1 rotation release
+
+on:
+  push:
+    branches:
+      - release/timegrid-5.2.1-rotation
+    paths:
+      - .github/workflows/publish-time-grid-rotation.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify the deployed firmware and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base_url="https://casanovaiptv.github.io/Multilayout-ESP-Wordclock/install"
+          classic="TimeGrid-ESP32-v5.2.1-Rotation.bin"
+          s3="TimeGrid-ESP32-S3-Matter-v5.2.1-Rotation.bin"
+          curl --fail --silent --show-error --retry 3 "$base_url/firmware.bin?release=8923a29" -o "$classic"
+          curl --fail --silent --show-error --retry 3 "$base_url/esp32s3/firmware-ab45a1a03270cff6.bin" -o "$s3"
+          printf '%s  %s\n' \
+            0e0b70a7365c19e2c57e239672986a2909bef56c1a91a8b334f7ee8192d9f7c9 "$classic" \
+            ab45a1a03270cff64909309dbcddfaeaf4d7f9cc9797ed0406446f88f78d25a8 "$s3" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          gh release create v5.2.1-rotation "$classic" "$s3" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target 8923a29a5400293b4034bacd310c3dad1c40e546 \
+            --title "Time Grid 5.2.1 – Übergänge der Reihe nach" --notes-file - <<'NOTES'
+          Unter **Übergang → Typ → Der Reihe nach** spielt die Uhr bei jedem Wechsel der Wortanzeige den nächsten Effekt ab. Nach dem letzten Effekt beginnt die Folge von vorn. Die gespeicherten Effekt-IDs bleiben gültig.
+
+          Enthält die Firmware für ESP32 und ESP32-S3 N16R8 mit Matter. Beide BIN-Dateien entsprechen dem veröffentlichten Installer-Stand. Bei einer bereits eingerichteten Uhr eignet sich die BIN des passenden Boards für das WLAN-Update über die Update-Seite der Uhr. Für eine Erstinstallation per USB gibt es den [Web-Installer](https://casanovaiptv.github.io/Multilayout-ESP-Wordclock/install/).
+          NOTES
