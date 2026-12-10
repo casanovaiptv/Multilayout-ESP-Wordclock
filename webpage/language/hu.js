@@ -64,7 +64,8 @@ let TRANSLATION_HU = {
 				"firework": "Tűzijáték",
 				"snake": "Kígyó",
 				"colored": "Színes",
-				"random": "Véletlen"
+				"random": "Véletlen",
+				"rotation": "Sorrendben"
 			},
 			"duration": {
 				"label": "Időtartam",

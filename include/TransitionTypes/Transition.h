@@ -94,9 +94,9 @@ enum Transition_t {
     BALLS = 8,
     FIRE = 9,
     SNAKE = 10,
-    COLORED = 12,
-    // only internaly used
     RANDOM = 11,
+    COLORED = 12,
+    ROTATION = 13,
 
     BIRTHDAY = 97,
     NEWYEAR_COUNTDOWN = 98,
@@ -122,6 +122,7 @@ protected:
     bool matrixChanged = false;
     uint32_t transitionDelay = 100;
     Transition_t transitionType = NO_TRANSITION;
+    Transition_t rotationPick = NO_TRANSITION;
     uint32_t nextActionTime = 0;
     uint8_t lastMinute = 100;
 

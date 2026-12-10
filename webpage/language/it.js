@@ -64,7 +64,8 @@ let TRANSLATION_IT = {
 				"firework": "Fuoco d'artificio",
 				"snake": "Serpente",
 				"colored": "Colorato",
-				"random": "Casuale"
+				"random": "Casuale",
+				"rotation": "In sequenza"
 			},
 			"duration": {
 				"label": "Lasso di tempo",

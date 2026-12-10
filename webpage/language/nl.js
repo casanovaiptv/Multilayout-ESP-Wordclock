@@ -64,7 +64,8 @@ let TRANSLATION_NL = {
 				"firework": "Vuurwerk",
 				"snake": "Slang",
 				"colored": "Kleurrijk",
-				"random": "Willekeurig"
+				"random": "Willekeurig",
+				"rotation": "Op volgorde"
 			},
 			"duration": {
 				"label": "Duur",

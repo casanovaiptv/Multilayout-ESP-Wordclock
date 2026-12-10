@@ -48,6 +48,11 @@ let TRANSLATION_RU = {
 			"color-change": "Изменение цвета",
 			"symbol": "Символ"
 		},
+		"transition": {
+			"type": {
+				"rotation": "По порядку"
+			}
+		},
 		"animation": {
 			"h2": "Анимация",
 			"type": {

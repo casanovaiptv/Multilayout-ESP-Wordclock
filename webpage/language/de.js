@@ -138,7 +138,8 @@ let TRANSLATION_DE_DE = {
 				"firework": "Feuerwerk",
 				"snake": "Schlange",
 				"colored": "Bunt",
-				"random": "Zufällig"
+				"random": "Zufällig",
+				"rotation": "Der Reihe nach"
 			},
 			"duration": {
 				"label": "Dauer",

@@ -25,8 +25,10 @@ Transition::Transition(uint8_t rows, uint8_t cols) {
     }
     snake = new Snake(rows, cols);
     firework = new Firework(rows, cols);
-    transitionType = (Transition_t)G.transitionType;
-    lastTransitionType = (Transition_t)G.transitionType;
+    transitionType = G.transitionType == ROTATION
+                         ? transitionTypeFirst
+                         : static_cast<Transition_t>(G.transitionType);
+    lastTransitionType = transitionType;
     lastTransitionDemo = G.transitionDemo;
     lastTransitionDuration = G.transitionDuration;
     lastTransitionColorize = G.transitionColorize;
@@ -109,11 +111,11 @@ bool Transition::isSpecialEvent(Transition_t &type, struct tm &tm,
             } else if (type == NEWYEAR_FIRE) {
                 minutesAfterMidnight++;
                 if (minutesAfterMidnight >= 10) {
-                    type = getTransitionType(true);
+                    type = getTransitionType(G.transitionType != ROTATION);
                     // go back to standard transition
                 }
             } else if (type == BIRTHDAY) {
-                type = getTransitionType(true);
+                type = getTransitionType(G.transitionType != ROTATION);
                 // after one minute go back to standard transition
             }
         }
@@ -123,9 +125,19 @@ bool Transition::isSpecialEvent(Transition_t &type, struct tm &tm,
 }
 
 //------------------------------------------------------------------------------
-// Get configured transition type: Random or Fix type
+// Resolve the configured effect, advancing automatic modes on a display change.
 
 Transition_t Transition::getTransitionType(bool trigger) {
+    if (G.transitionType == ROTATION) {
+        if (trigger) {
+            rotationPick =
+                (rotationPick < transitionTypeFirst ||
+                 rotationPick >= transitionTypeLast)
+                    ? transitionTypeFirst
+                    : static_cast<Transition_t>(rotationPick + 1);
+        }
+        return rotationPick == NO_TRANSITION ? transitionTypeFirst : rotationPick;
+    }
     if (G.transitionType == RANDOM) {
         if (trigger) {
             return (Transition_t)random(transitionTypeFirst,
