@@ -10,6 +10,11 @@ let TRANSLATION_EN_US = {
 		"instructions": "In Apple Home, choose Add Accessory and scan the QR code or enter the numeric code.",
 		"paired": "Paired",
 		"ready": "Ready to pair",
+		"reset": "Reset Matter pairings",
+		"resetConfirm": "All Matter pairings, including Apple Home and Home Assistant, will be removed. Wi-Fi and clock settings will be kept. Reset and generate a new pairing code?",
+		"resetting": "The clock is restarting and generating a new pairing code.",
+		"resetFailed": "Matter could not be reset. Check the clock status.",
+		"resetBusy": "Matter pairing is in progress. Wait a moment and try again.",
 		"unavailable": "Matter is temporarily unavailable for pairing."
 	},
 	"hardware": {

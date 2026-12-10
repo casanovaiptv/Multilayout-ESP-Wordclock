@@ -12,9 +12,13 @@ struct LightState {
     uint8_t brightness;
 };
 
-void begin(LightState state);
+void begin(LightState state, bool ringOn);
 bool receive(LightState &state);
 bool publish(LightState state);
+bool receiveRing(bool &on);
+bool publishRing(bool on);
 String statusMessage(bool pair);
+String resetPairings();
+void restartAfterReset();
 }
 #endif

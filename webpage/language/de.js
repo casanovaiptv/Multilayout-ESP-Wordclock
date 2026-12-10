@@ -10,6 +10,11 @@ let TRANSLATION_DE_DE = {
 		"instructions": "In Apple Home unter „Gerät hinzufügen“ den QR-Code scannen oder den Zahlencode eingeben.",
 		"paired": "Gekoppelt",
 		"ready": "Bereit zur Kopplung",
+		"reset": "Matter-Kopplungen zurücksetzen",
+		"resetConfirm": "Alle Matter-Kopplungen werden gelöscht, auch die zu Apple Home und Home Assistant. WLAN und Uhr-Einstellungen bleiben erhalten. Jetzt zurücksetzen und einen neuen Kopplungscode erstellen?",
+		"resetting": "Die Uhr startet neu und erstellt einen neuen Kopplungscode.",
+		"resetFailed": "Matter konnte nicht zurückgesetzt werden. Prüfe den Status der Uhr.",
+		"resetBusy": "Eine Matter-Kopplung läuft noch. Warte kurz und versuche es erneut.",
 		"unavailable": "Matter ist gerade nicht zur Kopplung bereit."
 	},
 	"hardware": {

@@ -103,6 +103,13 @@ WebPageAdapter webSocket = WebPageAdapter(80);
 
 constexpr size_t COLOR_PAYLOAD_LENGTH = 21;
 constexpr size_t EFFECT_PAYLOAD_LENGTH = 27;
+constexpr size_t BRIGHTNESS_PAYLOAD_LENGTH = 30;
+constexpr size_t SPEED_PAYLOAD_LENGTH = 6;
+constexpr size_t SLIDER_SAVE_FLAG_LENGTH = 3;
+
+namespace eeprom {
+bool write();
+}
 
 uint32_t split(const uint8_t *payload, uint8_t start, uint8_t length = 3) {
     char buf[16] = {0};
@@ -221,6 +228,13 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
 #endif
             return;
         }
+#ifdef TIMEGRID_MATTER
+        if (length == 3 && command == COMMAND_REQUEST_MATTER_RESET) {
+            String status = matterClock::resetPairings();
+            webSocket.sendTXT(num, status);
+            return;
+        }
+#endif
         G.param1 = 0;
 
         switch (command) {
@@ -305,7 +319,13 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
             //------------------------------------------------------------------------------
 
         case COMMAND_SPEED: {
+            if (length != SPEED_PAYLOAD_LENGTH &&
+                length != SPEED_PAYLOAD_LENGTH + SLIDER_SAVE_FLAG_LENGTH)
+                return;
             G.effectSpeed = split(payload, 3);
+            if (length > SPEED_PAYLOAD_LENGTH &&
+                split(payload, SPEED_PAYLOAD_LENGTH) == 1)
+                eeprom::write();
             break;
         }
 
@@ -579,6 +599,9 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
             //------------------------------------------------------------------------------
 
         case COMMAND_SET_BRIGHTNESS: {
+            if (length != BRIGHTNESS_PAYLOAD_LENGTH &&
+                length != BRIGHTNESS_PAYLOAD_LENGTH + SLIDER_SAVE_FLAG_LENGTH)
+                return;
             G.h6 = split(payload, 3);
             G.h8 = split(payload, 6);
             G.h12 = split(payload, 9);
@@ -588,6 +611,9 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
             G.h22 = split(payload, 21);
             G.h24 = split(payload, 24);
             G.effectBri = split(payload, 27);
+            if (length == BRIGHTNESS_PAYLOAD_LENGTH ||
+                split(payload, BRIGHTNESS_PAYLOAD_LENGTH) == 1)
+                eeprom::write();
             break;
         }
 

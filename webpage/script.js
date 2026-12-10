@@ -9,6 +9,7 @@ let hardwareAction = "";
 let matterSupported = false;
 let matterPairing = false;
 let matterStatusTimer;
+let matterResetDeadline = 0;
 let ipEsp = "ws://192.168.4.1";
 let debug = true;
 let command = 1;
@@ -89,7 +90,8 @@ const CMD = {
 	REQ_BIRTHDAYS: 206,
 	REQ_I2C_SCAN: 207,
 	REQ_MATTER_STATUS: 208,
-	REQ_MATTER_PAIRING: 209
+	REQ_MATTER_PAIRING: 209,
+	REQ_MATTER_RESET: 210
 };
 
 /**
@@ -261,7 +263,7 @@ function initWebsocket() {
 		sendCmd(CMD.REQ_TRANSITION);
 		sendCmd(CMD.REQ_CONFIG_VALUES);
 		sendHardware("status");
-		if (matterSupported) sendCmd(CMD.REQ_MATTER_STATUS);
+		if (matterSupported) sendCmd(matterResetDeadline ? CMD.REQ_MATTER_PAIRING : CMD.REQ_MATTER_STATUS);
 	};
 
 	websocket.onclose = function(event) {
@@ -307,6 +309,12 @@ function initWebsocket() {
 			case "matterLight":
 				hsb[0] = [data.h, data.s, data.v];
 				if (colorPosition === 0) setColors();
+				break;
+			case "matterRing":
+				document.getElementById("ring-enabled").checked = data.enabled;
+				document.getElementById("show-seconds").value = data.animation;
+				enableSpecific("specific-layout-7", data.enabled);
+				setCalibrationState(false, data.enabled);
 				break;
 			case "hardware":
 				receiveHardware(data);
@@ -645,6 +653,10 @@ function nstr5(number) {
 	return Math.round(number).toString().padStart(5, "0");
 }
 
+function nstr4(number) {
+	return Math.round(number).toString().padStart(4, "0");
+}
+
 function nstr(number) {
 	return Math.round(number).toString().padStart(3, "0");
 }
@@ -661,15 +673,19 @@ function sendCmd(command, addData = "") {
 	}
 }
 
-function sendBrightnessData() {
+function sendBrightnessData(save) {
 	let payload = "";
 	[6, 8, 12, 16, 18, 20, 22, 24].forEach(h => {
 		let val = document.getElementById(`brightness-${h}`).value;
 		window[`h${h}`] = val;
 		payload += nstr(val);
 	});
-	sendCmd(CMD.SET_BRIGHTNESS, payload + nstr(effectBri));
+	sendCmd(CMD.SET_BRIGHTNESS, payload + nstr(effectBri) + nstr(save ? 1 : 0));
 	debugMessage(`Brightness${debugMessageReconfigured}`);
+}
+
+function sendSpeedData(save) {
+	sendCmd(CMD.SPEED, nstr(effectSpeed) + nstr(save ? 1 : 0));
 }
 
 function sendColorData(command, addData = "") {
@@ -719,12 +735,21 @@ function showMatterQr(modules) {
 function showMatterStatus(data) {
 	if (!matterSupported) return;
 
+	if (data.status === "resetting") {
+		if (!matterResetDeadline) matterResetDeadline = Date.now() + 60000;
+	} else if (matterResetDeadline) {
+		if (["offline", "waiting", "ready", "unavailable"].includes(data.status)) return;
+		matterResetDeadline = 0;
+	}
+
 	const status = document.getElementById("matter-status");
 	const pair = document.getElementById("matter-pair");
+	const reset = document.getElementById("matter-reset");
 	clearTimeout(matterStatusTimer);
 	matterPairing = data.status === "pairing";
 	showMatterQr(matterPairing ? data.qr : null);
 	pair.disabled = !["ready", "pairing", "unavailable"].includes(data.status);
+	reset.disabled = !["ready", "pairing", "paired", "unavailable", "resetBusy"].includes(data.status);
 	if (matterPairing) {
 		delete status.dataset.i18next;
 		status.textContent = data.code;
@@ -744,8 +769,22 @@ function initMatterUi() {
 	if (!matterSupported) return;
 
 	document.getElementById("matter-pair").addEventListener("click", () => sendCmd(CMD.REQ_MATTER_PAIRING));
+	document.getElementById("matter-reset").addEventListener("click", () => {
+		if (window.confirm(i18next.t("matter.resetConfirm"))) {
+			sendCmd(CMD.REQ_MATTER_RESET);
+		}
+	});
 	setInterval(() => {
-		if (panel.offsetWidth && !document.hidden && !matterPairing) {
+		if (matterResetDeadline) {
+			if (Date.now() >= matterResetDeadline) {
+				matterResetDeadline = 0;
+				showMatterStatus({ status: "resetFailed" });
+			} else if (websocket && websocket.readyState === WebSocket.OPEN) {
+				sendCmd(CMD.REQ_MATTER_PAIRING);
+			} else if (!websocket || websocket.readyState === WebSocket.CLOSED) {
+				initWebsocket();
+			}
+		} else if (panel.offsetWidth && !document.hidden && !matterPairing) {
 			sendCmd(CMD.REQ_MATTER_STATUS);
 		}
 	}, 4000);
@@ -1016,11 +1055,11 @@ document.addEventListener("DOMContentLoaded", function() {
 			let id = event.target.id;
 			if (id === "slider-brightness") {
 				effectBri = event.target.value;
-				sendBrightnessData();
+				sendBrightnessData(false);
 			}
 			if (id === "slider-speed") {
 				effectSpeed = event.target.value;
-				sendCmd(CMD.SPEED, nstr(effectSpeed));
+				sendSpeedData(false);
 			}
 			setSliders();
 
@@ -1078,7 +1117,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			}
 
 			autoBrightPeak = document.getElementById("auto-bright-peak").value;
-			sendCmd(CMD.SET_AUTO_BRIGHT, nstr(autoBrightEnabled) + nstr(autoBrightMin) + nstr(autoBrightMax) + nstr(autoBrightPeak));
+			sendCmd(CMD.SET_AUTO_BRIGHT, nstr(autoBrightEnabled) + nstr(autoBrightMin) + nstr(autoBrightMax) + nstr4(autoBrightPeak));
 			sendCmd(CMD.REQ_AUTO_BRIGHT);
 
 			autoBrightDisplay = Number(document.getElementById("auto-bright-enabled").value);
@@ -1127,8 +1166,18 @@ document.addEventListener("DOMContentLoaded", function() {
 		});
 	}
 
-	document.querySelectorAll("[id*='brightness']").forEach(el => {
-		el.addEventListener("change", () => sendBrightnessData(CMD.SET_BRIGHTNESS));
+	document.getElementById("slider-brightness").addEventListener("change", event => {
+		effectBri = event.target.value;
+		setSliders();
+		sendBrightnessData(true);
+	});
+	document.getElementById("slider-speed").addEventListener("change", event => {
+		effectSpeed = event.target.value;
+		setSliders();
+		sendSpeedData(true);
+	});
+	document.querySelectorAll("input[id^='brightness-']").forEach(el => {
+		el.addEventListener("change", () => sendBrightnessData(true));
 	});
 
 	const weatherBtn = document.getElementById("weather-button");

@@ -40,6 +40,22 @@ bool persist(const hardwareSettings::Settings &settings) {
     return false;
 }
 
+bool applySettings(const hardwareSettings::Settings &settings) {
+    const auto previousMode = G.secondVariant;
+    if (settings.has(hardwareSettings::RingEnabled) && !ringCount() &&
+        G.secondVariant == SecondVariant::Off) {
+        G.secondVariant = SecondVariant::FrameDot;
+    }
+    if (!persist(settings)) {
+        G.secondVariant = previousMode;
+        eeprom::writeAnything(0, G);
+        return false;
+    }
+    clockWork.initLedStrip(G.Colortype);
+    restoreDisplay();
+    return true;
+}
+
 void reply(uint8_t client, const char *error, bool telemetry = false) {
     StaticJsonDocument<512> output;
     output["command"] = "hardware";
@@ -132,20 +148,8 @@ void handle(uint8_t client, const uint8_t *payload, size_t length) {
         } else if (applyHardware && settings.has(WpsEnabled) &&
                    !wpsPinAllowed(settings.wpsPin)) {
             error = "gpio";
-        } else {
-            const auto previousMode = G.secondVariant;
-            if (settings.has(RingEnabled) && !ringCount() &&
-                G.secondVariant == SecondVariant::Off) {
-                G.secondVariant = SecondVariant::FrameDot;
-            }
-            if (persist(settings)) {
-                clockWork.initLedStrip(G.Colortype);
-                restoreDisplay();
-            } else {
-                G.secondVariant = previousMode;
-                eeprom::writeAnything(0, G);
-                error = "storage";
-            }
+        } else if (!applySettings(settings)) {
+            error = "storage";
         }
     } else if (!strcmp(action, "start") && ringCount()) {
         calibrationOwner = client;

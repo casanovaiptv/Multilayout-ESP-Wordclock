@@ -13,17 +13,24 @@
 #include <platform/PlatformManager.h>
 #include <qrcode.h>
 #include <setup_payload/OnboardingCodesUtil.h>
+#include <setup_payload/SetupPayload.h>
 
 namespace matterClock {
 namespace {
 
 MatterColorLight light;
+MatterOnOffLight ringLight;
 StaticQueue_t queueStorage;
 uint8_t queueBuffer[sizeof(LightState)];
 QueueHandle_t incoming;
+StaticQueue_t ringQueueStorage;
+uint8_t ringQueueBuffer[sizeof(bool)];
+QueueHandle_t incomingRing;
 bool publishing = false; // Accessed only while the CHIP stack is locked.
 bool attempted = false;
 bool startFailed = false;
+bool resetPending = false;
+uint32_t resetStarted;
 std::atomic<bool> ready{false};
 
 constexpr int PairingQrMaxVersion = 4;
@@ -84,9 +91,46 @@ bool configurePairingCode() {
     return storage.putUInt("passcode", passcode) == sizeof(passcode);
 }
 
+const char *clearPairings() {
+    if (resetPending)
+        return "resetting";
+    if (!ready.load())
+        return "resetFailed";
+
+    StackLock lock;
+    auto &server = chip::Server::GetInstance();
+    if (!server.GetFailSafeContext().IsFailSafeFullyDisarmed())
+        return "resetBusy";
+
+    Preferences storage;
+    if (!storage.begin("timegrid-matter"))
+        return "resetFailed";
+    const uint32_t previous = storage.getUInt("passcode");
+    uint32_t passcode;
+    do {
+        passcode = 10000000 + esp_random() % 90000000;
+    } while (passcode == previous || !chip::SetupPayload::IsValidSetupPIN(passcode));
+
+    if (storage.putUInt("passcode", passcode) != sizeof(passcode))
+        return "resetFailed";
+
+    server.GetCommissioningWindowManager().CloseCommissioningWindow();
+    auto &fabrics = server.GetFabricTable();
+    fabrics.DeleteAllFabrics();
+    if (fabrics.FabricCount() != 0) {
+        if (storage.putUInt("passcode", previous) != sizeof(previous))
+            Serial.println("Time Grid: could not restore Matter setup passcode");
+        return "resetFailed";
+    }
+
+    resetStarted = millis();
+    resetPending = true;
+    return "resetting";
+}
+
 } // namespace
 
-void begin(LightState state) {
+void begin(LightState state, bool ringOn) {
     if (attempted || WiFi.status() != WL_CONNECTED) {
         return;
     }
@@ -113,6 +157,17 @@ void begin(LightState state) {
         }
         return true;
     });
+    if (ringLight.begin(ringOn)) {
+        incomingRing = xQueueCreateStatic(1, sizeof(bool), ringQueueBuffer,
+                                          &ringQueueStorage);
+        ringLight.onChangeOnOff([](bool on) {
+            if (!publishing)
+                xQueueOverwrite(incomingRing, &on);
+            return true;
+        });
+    } else {
+        Serial.println("Time Grid: Matter seconds ring initialization failed");
+    }
     Matter.onEvent([](matterEvent_t event, const chip::DeviceLayer::ChipDeviceEvent *) {
         if (event == MATTER_SERVER_READY) {
             ready.store(true);
@@ -138,10 +193,40 @@ bool publish(LightState state) {
     return true;
 }
 
+bool receiveRing(bool &on) {
+    return incomingRing && xQueueReceive(incomingRing, &on, 0) == pdTRUE;
+}
+
+bool publishRing(bool on) {
+    if (!incomingRing || !ready.load())
+        return false;
+    StackLock lock;
+    publishing = true;
+    bool updated = ringLight.setOnOff(on);
+    publishing = false;
+    return updated;
+}
+
+String resetPairings() {
+    StaticJsonDocument<96> message;
+    message["command"] = "matter";
+    message["status"] = clearPairings();
+    String json;
+    serializeJson(message, json);
+    return json;
+}
+
+void restartAfterReset() {
+    if (resetPending && millis() - resetStarted >= 750)
+        ESP.restart();
+}
+
 String statusMessage(bool pair) {
     StaticJsonDocument<256> message;
     message["command"] = "matter";
-    if (WiFi.status() != WL_CONNECTED) {
+    if (resetPending) {
+        message["status"] = "resetting";
+    } else if (WiFi.status() != WL_CONNECTED) {
         message["status"] = "offline";
     } else if (startFailed) {
         message["status"] = "failed";

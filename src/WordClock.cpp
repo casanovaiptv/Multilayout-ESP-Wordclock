@@ -771,6 +771,55 @@ void setup() {
 //------------------------------------------------------------------------------
 
 #ifdef TIMEGRID_MATTER
+bool matterRingOn() {
+    return ringCount() != 0 && G.secondVariant != SecondVariant::Off;
+}
+
+void updateMatterRing() {
+    static bool reported = false;
+    bool requested;
+    if (matterClock::receiveRing(requested)) {
+        reported = requested;
+        if (requested != matterRingOn()) {
+            const auto previousAnimation = G.secondVariant;
+            const uint16_t previousCount = ringCount();
+            auto settings = hardware;
+            if (requested) {
+                settings.flags |= hardwareSettings::RingEnabled;
+                if (G.secondVariant == SecondVariant::Off)
+                    G.secondVariant = SecondVariant::FrameDot;
+            } else {
+                settings.flags &= ~hardwareSettings::RingEnabled;
+            }
+            if (!hardwareWeb::persist(settings)) {
+                G.secondVariant = previousAnimation;
+                eeprom::writeAnything(0, G);
+            } else {
+                clockWork.initLedStrip(G.Colortype);
+                if (!requested) {
+                    for (uint16_t i = 0; i < previousCount; ++i)
+                        led.clearPixel(ringStart + i);
+                    led.show();
+                }
+                secondsFrame.reset();
+
+                StaticJsonDocument<96> message;
+                message["command"] = "matterRing";
+                message["enabled"] = ringCount() != 0;
+                message["animation"] = static_cast<uint8_t>(G.secondVariant);
+                String payload;
+                serializeJson(message, payload);
+                webSocket.broadcastTXT(payload);
+            }
+        }
+    }
+
+    const bool current = matterRingOn();
+    if (current != reported && matterClock::publishRing(current)) {
+        reported = current;
+    }
+}
+
 void updateMatterLight() {
     static uint8_t lastBrightness = 127;
     static matterClock::LightState reported{};
@@ -804,7 +853,8 @@ void updateMatterLight() {
     const matterClock::LightState current{
         led.getState(), uint8_t(lroundf(color.H * 254)),
         uint8_t(lroundf(color.S * 254)), lastBrightness};
-    matterClock::begin(current);
+    matterClock::begin(current, matterRingOn());
+    updateMatterRing();
     if (current.on != reported.on || current.hue != reported.hue ||
         current.saturation != reported.saturation ||
         current.brightness != reported.brightness) {
@@ -816,6 +866,9 @@ void updateMatterLight() {
 #endif
 
 void loop() {
+#ifdef TIMEGRID_MATTER
+    matterClock::restartAfterReset();
+#endif
 
     //------------------------------------------------
     // Time

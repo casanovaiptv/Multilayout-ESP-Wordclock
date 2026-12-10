@@ -277,7 +277,13 @@ void ClockWork::initLedStrip(uint8_t num) {
     const auto geometry =
         ledGeometry(*usedClockType, ringCount(),
                     hardware.has(hardwareSettings::LegacyWiring));
+#ifdef TIMEGRID_MATTER
+    // Keep the LCD DMA allocation stable when the configured ring is switched off.
+    const uint16_t ledCount =
+        max(geometry.transmitted, uint16_t(geometry.ringStart + hardware.ringCount));
+#else
     const uint16_t ledCount = geometry.transmitted;
+#endif
 
     if (activeLedPin != G.hardwarePins.led || activeLedColorType != num ||
         activeLedCount != ledCount) {
@@ -1770,7 +1776,9 @@ void ClockWork::loop(struct tm &tm) {
     case COMMAND_SET_TIME_MANUAL:
     case COMMAND_SET_LAYOUT_VARIANT: {
         initLedStrip(G.Colortype);
-        eeprom::write();
+        // The WebSocket handler saves brightness only for a committed edit.
+        if (G.conf != COMMAND_SET_BRIGHTNESS)
+            eeprom::write();
         led.clear();
         memset(frameArray, false, sizeof(frameArray));
         parametersChanged = true;
