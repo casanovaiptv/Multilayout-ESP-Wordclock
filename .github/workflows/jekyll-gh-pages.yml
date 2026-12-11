@@ -73,8 +73,8 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
-  release-s3-matter:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release-s3-matter]')
+  release-timegrid:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release-timegrid]')
     needs: deploy
     runs-on: ubuntu-latest
     permissions:
@@ -83,18 +83,22 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: github-pages
-      - name: Publish the ESP32-S3 firmware from the deployed installer
+      - name: Publish both firmware images from the deployed installer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tar -xf artifact.tar ./install/esp32s3/firmware.bin
-          mv install/esp32s3/firmware.bin TimeGrid-ESP32-S3-v5.2.1-Matter.bin
-          gh release create v5.2.1-s3-matter TimeGrid-ESP32-S3-v5.2.1-Matter.bin \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
-            --title "Time Grid 5.2.1 – ESP32-S3 mit Matter" --notes-file - <<'NOTES'
-          Für ESP32-S3 N16R8. Matter über WLAN mit QR- und Zahlencode. Die Kopplung wurde mit Apple Home und Home Assistant getestet.
+          tar -xf artifact.tar ./install/manifest.json ./install/firmware.bin ./install/esp32s3/firmware.bin
+          version="$(jq -er .version install/manifest.json)"
+          classic="TimeGrid-ESP32-v${version}.bin"
+          matter="TimeGrid-ESP32-S3-v${version}-Matter.bin"
+          mv install/firmware.bin "$classic"
+          mv install/esp32s3/firmware.bin "$matter"
+          gh release create "v${version}" "$classic" "$matter" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Time Grid ${version}" --notes-file - <<'NOTES'
+          Nach einer Neuinstallation ist der WPS-Taster beim ESP32 und beim ESP32-S3 auf GPIO 21 aktiviert. Bei Updates werden gespeicherte Einstellungen übernommen.
 
-          Für die Installation inklusive Bootloader und Partitionen den [Web-Installer](https://casanovaiptv.github.io/Multilayout-ESP-Wordclock/install/) verwenden. Die einzelne BIN ist das Anwendungsimage an Adresse `0x10000` für die vorhandene Matter-Partitionierung.
+          Verfügbar für den klassischen ESP32 und den ESP32-S3 N16R8 mit Matter über WLAN. Für die Erstinstallation den [Web-Installer](https://casanovaiptv.github.io/Multilayout-ESP-Wordclock/install/) verwenden. Die einzelnen BIN-Dateien sind Anwendungsimages für Adresse `0x10000` bei passender vorhandener Partitionierung.
 
-          Dieser Build nutzt Matter-Testzertifikate. Für die Kopplung in Home Assistant ist **Enable test-net DCL usage** im Matter Server erforderlich.
+          Der Matter-Build verwendet Testzertifikate. Für die Kopplung in Home Assistant ist **Enable test-net DCL usage** im Matter Server erforderlich.
           NOTES

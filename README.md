@@ -12,7 +12,7 @@
 2. **Firmware installieren.** Öffne den [Web-Installer](https://casanovaiptv.github.io/Multilayout-ESP-Wordclock/install/) in Chrome oder Edge am Computer. Klicke auf **USB verbinden & installieren** und wähle den seriellen Port deines Boards. Sichere bei einem Update deine Einstellungen und lass **Erase device** ausgeschaltet, wenn WLAN-Daten und Einstellungen erhalten bleiben sollen.
 3. **WLAN einrichten**
 
-   - **Per WPS.** Drücke die WPS-Taste am Router und halte direkt danach den WPS-Taster an der Wortuhr etwa **3 Sekunden** gedrückt, bis die LEDs blau leuchten. Die Uhr verbindet sich automatisch mit dem Router. Wenn die Verbindung steht, leuchten die LEDs kurz grün. Beim klassischen ESP32 ist für den WPS-Taster standardmäßig **GPIO 19** eingestellt.
+   - **Per WPS.** Drücke die WPS-Taste am Router und halte direkt danach den WPS-Taster an der Wortuhr etwa **3 Sekunden** gedrückt, bis die LEDs blau leuchten. Die Uhr verbindet sich automatisch mit dem Router. Wenn die Verbindung steht, leuchten die LEDs kurz grün. Beim ESP32 und ESP32-S3 ist der WPS-Taster ab Werk auf **GPIO 21** aktiviert.
    - **Manuell, falls WPS nicht klappt.** Verbinde dich mit dem WLAN `Connect_to_Wordclock`. Öffne bei Bedarf [192.168.4.1](http://192.168.4.1/) und hinterlege dort die Zugangsdaten für dein Heim-WLAN.
 
    Anschließend erreichst du das Webinterface über die IP-Adresse der Uhr in deinem Netzwerk.
@@ -38,7 +38,7 @@ Für den Aufbau brauchst du ein passendes ESP-Board, einen adressierbaren LED-St
 
 - **Mechanischer Aufbau.** Frontplatte, Diffusor, Lichtgitter und LED-Träger bilden die vier Schichten. Das Lichtgitter verhindert, dass beleuchtete Buchstaben auf die Nachbarfelder überstrahlen. LED-Abstand und Verdrahtung müssen zum Raster passen.
 - **LED-Anschluss.** Der Datenpin des ESP führt zum ersten `DIN` des Streifens. ESP und Streifen brauchen eine gemeinsame Masse. Bei schlangenförmiger Verdrahtung verbindet der Ausgang einer Zeile den Eingang der nächsten. Der [Schaltplan](pics/Schematic.png) zeigt den Grundaufbau.
-- **Standardwerte für eigene Builds.** In [`include/Config.h`](include/Config.h) findest du das Layout, die LED- und Verdrahtungseinstellungen, den Sekundenring und das Stromlimit. Beim klassischen ESP32 ist der WPS-Taster standardmäßig auf GPIO 19 aktiviert.
+- **Standardwerte für eigene Builds.** In [`include/Config.h`](include/Config.h) findest du das Layout, die LED- und Verdrahtungseinstellungen, den Sekundenring und das Stromlimit. Beim ESP32 und ESP32-S3 ist der WPS-Taster standardmäßig auf GPIO 21 aktiviert.
 - **10 × 11-Fronten mit Sekundenrahmen.** Der Sekundenring beginnt bei der **physischen LED 115**.
 
 ## Firmware selbst bauen

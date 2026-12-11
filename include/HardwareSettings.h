@@ -23,6 +23,9 @@ struct Settings {
 #if defined(CONFIG_IDF_TARGET_ESP32)
     uint8_t flags = WPS_ENABLED_ESP32 ? WpsEnabled : 0;
     uint8_t wpsPin = WPS_PIN_ESP32;
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+    uint8_t flags = WPS_ENABLED_ESP32S3 ? WpsEnabled : 0;
+    uint8_t wpsPin = WPS_PIN_ESP32S3;
 #else
     uint8_t flags = 0;
     uint8_t wpsPin = 255;

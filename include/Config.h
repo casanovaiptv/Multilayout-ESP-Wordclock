@@ -20,7 +20,11 @@
 
 // WPS button defaults for the classic ESP32.
 #define WPS_ENABLED_ESP32 true
-#define WPS_PIN_ESP32 19
+#define WPS_PIN_ESP32 21
+
+// WPS button defaults for the ESP32-S3.
+#define WPS_ENABLED_ESP32S3 true
+#define WPS_PIN_ESP32S3 21
 
 // Seconds ring defaults. The offset is measured in LEDs from the ring start.
 #define SECONDS_RING_ENABLED true
