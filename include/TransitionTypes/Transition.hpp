@@ -130,13 +130,13 @@ bool Transition::isSpecialEvent(Transition_t &type, struct tm &tm,
 Transition_t Transition::getTransitionType(bool trigger) {
     if (G.transitionType == ROTATION) {
         if (trigger) {
-            rotationPick =
-                (rotationPick < transitionTypeFirst ||
-                 rotationPick >= transitionTypeLast)
-                    ? transitionTypeFirst
-                    : static_cast<Transition_t>(rotationPick + 1);
+            rotationPick = (rotationPick < transitionTypeFirst ||
+                            rotationPick >= transitionTypeLast)
+                               ? transitionTypeFirst
+                               : static_cast<Transition_t>(rotationPick + 1);
         }
-        return rotationPick == NO_TRANSITION ? transitionTypeFirst : rotationPick;
+        return rotationPick == NO_TRANSITION ? transitionTypeFirst
+                                             : rotationPick;
     }
     if (G.transitionType == RANDOM) {
         if (trigger) {

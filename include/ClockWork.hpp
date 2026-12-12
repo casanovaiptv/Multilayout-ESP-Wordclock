@@ -278,9 +278,11 @@ void ClockWork::initLedStrip(uint8_t num) {
         ledGeometry(*usedClockType, ringCount(),
                     hardware.has(hardwareSettings::LegacyWiring));
 #ifdef TIMEGRID_MATTER
-    // Keep the LCD DMA allocation stable when the configured ring is switched off.
+    // Keep the LCD DMA allocation stable when the configured ring is switched
+    // off.
     const uint16_t ledCount =
-        max(geometry.transmitted, uint16_t(geometry.ringStart + hardware.ringCount));
+        max(geometry.transmitted,
+            uint16_t(geometry.ringStart + hardware.ringCount));
 #else
     const uint16_t ledCount = geometry.transmitted;
 #endif

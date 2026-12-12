@@ -54,12 +54,12 @@ const char TZ_Europe_Berlin[] = "CET-1CEST,M3.5.0,M10.5.0/3";
 
 RTC_Type RTC;
 
+#include "ClockNetwork.h"
 #include "ClockWork.h"
 #include "Frame.h"
 #include "I2CBus.h"
 #include "Led.h"
 #include "Mqtt.h"
-#include "ClockNetwork.h"
 #include "TransitionTypes/Transition.h"
 
 Transition *transition;
@@ -82,11 +82,11 @@ void deleteActiveLedStrip() {
     activeLedStrip = nullptr;
 }
 
+#include "ClockNetwork.hpp"
 #include "ClockWork.hpp"
 #include "I2CBus.hpp"
 #include "Led.hpp"
 #include "Mqtt.hpp"
-#include "ClockNetwork.hpp"
 #include "Symbols.h"
 #include "TransitionTypes/Transition.hpp"
 #include "WiFi.hpp"
@@ -828,9 +828,9 @@ void updateMatterLight() {
         if (change.on != led.getState()) {
             led.setState(change.on);
         }
-        G.color[Foreground] = HsbColor(change.hue / 254.0f,
-                                      change.saturation / 254.0f,
-                                      change.on ? change.brightness / 254.0f : 0.0f);
+        G.color[Foreground] =
+            HsbColor(change.hue / 254.0f, change.saturation / 254.0f,
+                     change.on ? change.brightness / 254.0f : 0.0f);
         lastBrightness = change.brightness;
         reported = change;
         parametersChanged = true;

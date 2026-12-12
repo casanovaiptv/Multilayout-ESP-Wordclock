@@ -20,5 +20,5 @@ bool publishRing(bool on);
 String statusMessage(bool pair);
 String resetPairings();
 void restartAfterReset();
-}
+} // namespace matterClock
 #endif

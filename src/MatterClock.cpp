@@ -6,8 +6,8 @@
 #include <Preferences.h>
 #include <WiFi.h>
 #include <algorithm>
-#include <atomic>
 #include <app/server/Server.h>
+#include <atomic>
 #include <esp_random.h>
 #include <freertos/queue.h>
 #include <platform/PlatformManager.h>
@@ -109,7 +109,8 @@ const char *clearPairings() {
     uint32_t passcode;
     do {
         passcode = 10000000 + esp_random() % 90000000;
-    } while (passcode == previous || !chip::SetupPayload::IsValidSetupPIN(passcode));
+    } while (passcode == previous ||
+             !chip::SetupPayload::IsValidSetupPIN(passcode));
 
     if (storage.putUInt("passcode", passcode) != sizeof(passcode))
         return "resetFailed";
@@ -119,7 +120,8 @@ const char *clearPairings() {
     fabrics.DeleteAllFabrics();
     if (fabrics.FabricCount() != 0) {
         if (storage.putUInt("passcode", previous) != sizeof(previous))
-            Serial.println("Time Grid: could not restore Matter setup passcode");
+            Serial.println(
+                "Time Grid: could not restore Matter setup passcode");
         return "resetFailed";
     }
 
@@ -142,7 +144,8 @@ void begin(LightState state, bool ringOn) {
         !Matter.setSetupDiscriminator(ESP.getEfuseMac() & 0x0fff) ||
         !Matter.setProductName("Time Grid") ||
         !Matter.setDeviceName("Time Grid") ||
-        !light.begin(state.on, {state.hue, state.saturation, state.brightness})) {
+        !light.begin(state.on,
+                     {state.hue, state.saturation, state.brightness})) {
         startFailed = true;
         Serial.println("Time Grid: Matter initialization failed");
         return;
@@ -151,7 +154,8 @@ void begin(LightState state, bool ringOn) {
     incoming = xQueueCreateStatic(1, sizeof(state), queueBuffer, &queueStorage);
     light.onChange([](bool on, espHsvColor_t color) {
         if (!publishing) {
-            const LightState update{on, uint8_t(std::min<uint16_t>(color.h, 254)),
+            const LightState update{on,
+                                    uint8_t(std::min<uint16_t>(color.h, 254)),
                                     color.s, color.v};
             xQueueOverwrite(incoming, &update);
         }
@@ -168,11 +172,12 @@ void begin(LightState state, bool ringOn) {
     } else {
         Serial.println("Time Grid: Matter seconds ring initialization failed");
     }
-    Matter.onEvent([](matterEvent_t event, const chip::DeviceLayer::ChipDeviceEvent *) {
-        if (event == MATTER_SERVER_READY) {
-            ready.store(true);
-        }
-    });
+    Matter.onEvent(
+        [](matterEvent_t event, const chip::DeviceLayer::ChipDeviceEvent *) {
+            if (event == MATTER_SERVER_READY) {
+                ready.store(true);
+            }
+        });
     Matter.begin();
     startFailed = !Matter.isStackStarted();
 }
