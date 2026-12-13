@@ -895,6 +895,11 @@ function initHardwareForm() {
 
 // Replaced $.ready with DOMContentLoaded
 document.addEventListener("DOMContentLoaded", function() {
+	const diagnostics = document.getElementById("diagnostics");
+	if (["ESP32", "ESP32S3", "ESP32S3Matter"].includes(document.getElementById("pioenv").textContent.trim())) {
+		diagnostics.href = "http://" + location.hostname + ":81/diagnose";
+		diagnostics.hidden = false;
+	}
 
 	initConfigValues();
 	initHardwareForm();

@@ -17,6 +17,10 @@
 #endif
 
 #include "Config.h"
+#if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S3)
+#define WC_DIAGNOSTICS 1
+#include "Diagnostics.h"
+#endif
 
 #include "WordClock.h"
 #include <NeoPixelBus.h>
@@ -120,6 +124,9 @@ uint16_t powerCycleCount = 0; // Variable to store power cycle count
 
 #if defined(ESP32)
 void time_is_set(struct timeval *tv) {
+#ifdef WC_DIAGNOSTICS
+    diagnostics::synced.store(true);
+#endif
     const time_t utc = tv != nullptr ? tv->tv_sec : time(nullptr);
 #else
 void time_is_set() {
@@ -277,6 +284,10 @@ void ensureHardwarePins() {
     }
 
     Serial.println("Invalid hardware pins in EEPROM, restoring defaults");
+#ifdef WC_DIAGNOSTICS
+    diagnostics::logEvent(diagnostics::Error,
+                          "Ungueltige Hardware-Pins, Standardwerte geladen");
+#endif
     setDefaultHardwarePins();
     eeprom::write();
 }
@@ -289,6 +300,10 @@ void ensureI2CPins() {
     }
 
     Serial.println("Invalid I2C pins in EEPROM, restoring defaults");
+#ifdef WC_DIAGNOSTICS
+    diagnostics::logEvent(diagnostics::Error,
+                          "Ungueltige I2C-Pins, Standardwerte geladen");
+#endif
     i2cBus::setDefaultPins(G.i2cSdaPin, G.i2cSclPin);
 }
 
@@ -361,6 +376,9 @@ bool updateWpsDisplay() {
 }
 
 void setup() {
+#ifdef WC_DIAGNOSTICS
+    diagnostics::begin();
+#endif
     //-------------------------------------
     // Start serial interface if required
     //-------------------------------------
@@ -603,6 +621,9 @@ void setup() {
 
     if (RTC.begin() == true) {
         Serial.println("External real-time clock found");
+#ifdef WC_DIAGNOSTICS
+        diagnostics::logEvent(diagnostics::Info, "Externe RTC erkannt");
+#endif
         struct timeval tv;
         tv.tv_sec = RTC.now().unixtime();
         settimeofday(&tv, nullptr);
@@ -610,6 +631,9 @@ void setup() {
         externalRTC = true;
     } else {
         Serial.println("No external real-time clock found");
+#ifdef WC_DIAGNOSTICS
+        diagnostics::logEvent(diagnostics::Info, "Keine externe RTC erkannt");
+#endif
         externalRTC = false;
     }
 #ifdef ESP8266
@@ -643,6 +667,9 @@ void setup() {
     //-------------------------------------
     // OTA
     //-------------------------------------
+#ifdef WC_DIAGNOSTICS
+    diagnostics::routes(httpServer);
+#endif
 
 #if WEB_PROTECTED
     httpUpdater.setup(&httpServer, WEB_USER, WEB_PASSWORD);
@@ -727,10 +754,16 @@ void setup() {
     if (bh1750Address != 0) {
         lightMeter.begin(BH1750::CONTINUOUS_HIGH_RES_MODE, bh1750Address);
         Serial.println("BH1750 initialized");
+#ifdef WC_DIAGNOSTICS
+        diagnostics::logEvent(diagnostics::Info, "BH1750 initialisiert");
+#endif
         bh1750Initialized = true;
         autoBrightUsingBH1750 = true;
     } else {
         Serial.println("BH1750 initialisation error, using LDR if available");
+#ifdef WC_DIAGNOSTICS
+        diagnostics::logEvent(diagnostics::Info, "Kein BH1750 erkannt");
+#endif
         bh1750Initialized = false;
         autoBrightUsingBH1750 = false;
     }
@@ -739,6 +772,9 @@ void setup() {
 
     Serial.println("--------------------------------------");
     Serial.println("End Setup");
+#ifdef WC_DIAGNOSTICS
+    diagnostics::logEvent(diagnostics::Info, "Initialisierung abgeschlossen");
+#endif
     Serial.println("--------------------------------------");
     Serial.println("");
 
@@ -888,6 +924,9 @@ void loop() {
     // Network
     //------------------------------------------------
     network.loop();
+#ifdef WC_DIAGNOSTICS
+    diagnostics::poll(G.mqtt.state, G.mqtt.state && mqtt.isConnected());
+#endif
 #ifdef ESP8266
     MDNS.update();
 #endif
