@@ -256,7 +256,7 @@ a:visited:hover {
 
     .menu-primary {
         display: grid;
-        grid-template-columns: 0.85fr 1.15fr 1.15fr 0.85fr;
+        grid-template-columns: 0.78fr 1.1fr 1.52fr 0.6fr;
         gap: 0.2rem;
         padding: 0.3rem;
     }
@@ -714,6 +714,11 @@ input[type="range"]::-moz-range-thumb {
         margin: 0.6rem;
         padding: 0.85rem;
         overflow-wrap: anywhere;
+    }
+
+    .mode-color-form .radio-select {
+        padding-inline: 0.15rem;
+        font-size: clamp(0.75rem, 3.6vw, 0.95rem);
     }
 
     .box h2 {
