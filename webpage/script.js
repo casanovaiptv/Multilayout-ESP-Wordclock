@@ -544,6 +544,17 @@ function createColorPicker() {
 		}]
 	});
 	colorPicker.on("input:change", changeColor);
+	if (window.ResizeObserver) {
+		let previousWidth = 0;
+		const observer = new ResizeObserver(([entry]) => {
+			const width = Math.floor(entry.contentRect.width);
+			if (width > 0 && width !== previousWidth) {
+				previousWidth = width;
+				colorPicker.resize(width);
+			}
+		});
+		observer.observe(document.getElementById("color-picker"));
+	}
 }
 
 function setColors() {
