@@ -830,7 +830,8 @@ static void updateWebMdns(const char *hostname) {
     if (err == ESP_ERR_INVALID_STATE) {
         // Some Matter builds use their own responder instead of ESP mDNS.
         err = mdns_init();
-        if (err == ESP_OK && mdns_hostname_get(primary) == ESP_ERR_INVALID_STATE) {
+        if (err == ESP_OK &&
+            mdns_hostname_get(primary) == ESP_ERR_INVALID_STATE) {
             aliasIp = 0;
             err = mdns_hostname_set(hostname);
             if (err == ESP_OK)
@@ -847,8 +848,8 @@ static void updateWebMdns(const char *hostname) {
             aliasIp = ip;
     }
     if (err == ESP_OK && !mdns_service_exists("_http", "_tcp", hostname)) {
-        err = mdns_service_add_for_host(hostname, "_http", "_tcp", hostname,
-                                        80, nullptr, 0);
+        err = mdns_service_add_for_host(hostname, "_http", "_tcp", hostname, 80,
+                                        nullptr, 0);
         if (err == ESP_OK)
             Serial.printf("Web UI: http://%s.local/\n", hostname);
     }
