@@ -9,6 +9,9 @@
 #include <sntp.h>
 #elif defined(ESP32)
 #include <ESPmDNS.h>
+#ifdef TIMEGRID_MATTER
+#include <mdns.h>
+#endif
 #include <HTTPUpdateServer.h>
 #include <Update.h>
 #include <WebServer.h>
@@ -807,6 +810,52 @@ void setup() {
 //------------------------------------------------------------------------------
 
 #ifdef TIMEGRID_MATTER
+// Matter may own the primary mDNS hostname. Keep that identity intact and
+// publish the configured Web UI name as an IPv4 alias when they differ.
+static void updateWebMdns(const char *hostname) {
+    static uint32_t lastCheck = 0;
+    static uint32_t aliasIp = 0;
+    const uint32_t now = millis();
+    if (now - lastCheck < 5000)
+        return;
+    lastCheck = now;
+    if (!hostname[0] || WiFi.status() != WL_CONNECTED)
+        return;
+    const uint32_t ip = WiFi.localIP();
+    if (!ip)
+        return;
+
+    char primary[MDNS_NAME_BUF_LEN] = {};
+    esp_err_t err = mdns_hostname_get(primary);
+    if (err == ESP_ERR_INVALID_STATE) {
+        // Some Matter builds use their own responder instead of ESP mDNS.
+        err = mdns_init();
+        if (err == ESP_OK && mdns_hostname_get(primary) == ESP_ERR_INVALID_STATE) {
+            aliasIp = 0;
+            err = mdns_hostname_set(hostname);
+            if (err == ESP_OK)
+                return; // Hostname updates are queued by the mDNS task.
+        }
+    }
+    if (err == ESP_OK && strcasecmp(primary, hostname) && ip != aliasIp) {
+        mdns_ip_addr_t address{};
+        address.addr.type = ESP_IPADDR_TYPE_V4;
+        address.addr.u_addr.ip4.addr = ip;
+        err = aliasIp ? mdns_delegate_hostname_set_address(hostname, &address)
+                      : mdns_delegate_hostname_add(hostname, &address);
+        if (err == ESP_OK)
+            aliasIp = ip;
+    }
+    if (err == ESP_OK && !mdns_service_exists("_http", "_tcp", hostname)) {
+        err = mdns_service_add_for_host(hostname, "_http", "_tcp", hostname,
+                                        80, nullptr, 0);
+        if (err == ESP_OK)
+            Serial.printf("Web UI: http://%s.local/\n", hostname);
+    }
+    if (err != ESP_OK)
+        Serial.printf("Web mDNS: %s\n", esp_err_to_name(err));
+}
+
 bool matterRingOn() {
     return ringCount() != 0 && G.secondVariant != SecondVariant::Off;
 }
@@ -890,6 +939,7 @@ void updateMatterLight() {
         led.getState(), uint8_t(lroundf(color.H * 254)),
         uint8_t(lroundf(color.S * 254)), lastBrightness};
     matterClock::begin(current, matterRingOn());
+    updateWebMdns(G.hostname);
     updateMatterRing();
     if (current.on != reported.on || current.hue != reported.hue ||
         current.saturation != reported.saturation ||
