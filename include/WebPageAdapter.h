@@ -272,6 +272,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
 
             //------------------------------------------------------------------------------
 
+        case COMMAND_MODE_FIRE:
         case COMMAND_MODE_RAINBOW:
         case COMMAND_MODE_RAINBOWCYCLE: {
             if ((G.prog != command) ||
@@ -317,6 +318,29 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
         }
 
             //------------------------------------------------------------------------------
+
+        case COMMAND_SET_FIRE: {
+            if (length != 12)
+                return;
+            for (size_t i = 3; i < length; ++i) {
+                if (payload[i] < '0' || payload[i] > '9')
+                    return;
+            }
+            const auto cooling = split(payload, 3);
+            const auto sparking = split(payload, 6);
+            const auto save = split(payload, 9);
+            if (cooling > 255 || sparking > 255 || save > 1)
+                return;
+            FireSettings next;
+            next.cooling = cooling;
+            next.sparking = sparking;
+            if (!next.valid())
+                return;
+            fireSettings = next;
+            if (save)
+                eeprom::write();
+            return;
+        }
 
         case COMMAND_SPEED: {
             if (length != SPEED_PAYLOAD_LENGTH &&

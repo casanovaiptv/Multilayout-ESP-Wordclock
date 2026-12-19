@@ -236,6 +236,9 @@ void Mqtt::processEffect(const JsonDocument &doc) {
         } else if (!strcmp("Rainbowcycle", effect)) {
             G.prog = COMMAND_MODE_RAINBOWCYCLE;
             effectChanged = true;
+        } else if (!strcmp("Fire", effect)) {
+            G.prog = COMMAND_MODE_FIRE;
+            effectChanged = true;
         } else if (!strcmp("Rainbow", effect)) {
             G.prog = COMMAND_MODE_RAINBOW;
             effectChanged = true;
@@ -819,6 +822,9 @@ void Mqtt::sendState() {
         case COMMAND_MODE_RAINBOWCYCLE:
             doc["effect"] = "Rainbowcycle";
             break;
+        case COMMAND_MODE_FIRE:
+            doc["effect"] = "Fire";
+            break;
         case COMMAND_MODE_RAINBOW:
             doc["effect"] = "Rainbow";
             break;
@@ -1001,6 +1007,7 @@ void Mqtt::sendDiscovery() {
         effectList.add("Scrollingtext");
         effectList.add("Rainbowcycle");
         effectList.add("Rainbow");
+        effectList.add("Fire");
         effectList.add("Color");
         effectList.add("Symbol");
     }

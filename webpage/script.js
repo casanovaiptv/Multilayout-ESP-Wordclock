@@ -21,6 +21,8 @@ let hsb = [
 let colorPosition = 0;
 let effectBri = 2;
 let effectSpeed = 10;
+let fireCooling = 65;
+let fireSparking = 120;
 let langVar = [0, 0, 0, 0, 0];
 let layVar = [0, 0, 0, 0, 0, 0];
 let itIsVar = 0;
@@ -47,6 +49,7 @@ const CMD = {
 	MODE_COLOR: 6,
 	MODE_DIGITAL_CLOCK: 7,
 	MODE_SYMBOL: 8,
+	MODE_FIRE: 9,
 	MODE_TRANSITION: 10,
 
 	// Settings
@@ -78,6 +81,7 @@ const CMD = {
 	SET_IT_IS_VARIANT: 106,
 	SET_HARDWARE_PINS: 107,
 	SET_TIMEZONE: 108,
+	SET_FIRE: 111,
 	SPEED: 152,
 
 	// Requests
@@ -108,6 +112,7 @@ MODE_TO_INPUT_ID.set(CMD.MODE_RAINBOWCYCLE, "mode-rainbow");
 MODE_TO_INPUT_ID.set(CMD.MODE_RAINBOW, "mode-change"); // Color change
 MODE_TO_INPUT_ID.set(CMD.MODE_COLOR, "mode-color");
 MODE_TO_INPUT_ID.set(CMD.MODE_DIGITAL_CLOCK, "mode-digital-clock");
+MODE_TO_INPUT_ID.set(CMD.MODE_FIRE, "mode-fire");
 MODE_TO_INPUT_ID.set(CMD.MODE_SYMBOL, "mode-symbol");
 MODE_TO_INPUT_ID.set(CMD.MODE_TRANSITION, "mode-wordclock");
 
@@ -119,6 +124,7 @@ const MODE_CONTROL_STATE = {
 	"mode-change": { cmd: CMD.MODE_RAINBOW, bri: true, speed: true, txt: false, symbol: false },
 	"mode-color": { cmd: CMD.MODE_COLOR, bri: false, speed: false, txt: false, symbol: false },
 	"mode-digital-clock": { cmd: CMD.MODE_DIGITAL_CLOCK, bri: false, speed: false, txt: false, symbol: false },
+	"mode-fire": { cmd: CMD.MODE_FIRE, bri: true, speed: true, txt: false, symbol: false, fire: true },
 	"mode-symbol": { cmd: CMD.MODE_SYMBOL, bri: false, speed: false, txt: false, symbol: true }
 };
 
@@ -456,6 +462,8 @@ function initWebsocket() {
 				}
 				effectBri = data.effectBri;
 				effectSpeed = data.effectSpeed;
+				fireCooling = data.fireCooling;
+				fireSparking = data.fireSparking;
 				hasSpecialWordHappyBirthday = data.hasSpecialWordHappyBirthday;
 				setSelectedSymbol(data.bitmapSymbol);
 
@@ -576,6 +584,10 @@ function setSliders() {
 	if (briValue) briValue.textContent = effectBri;
 	const speedValue = document.getElementById("slider-speed-value");
 	if (speedValue) speedValue.textContent = effectSpeed;
+	document.getElementById("slider-fire-cooling").value = fireCooling;
+	document.getElementById("slider-fire-sparking").value = fireSparking;
+	document.getElementById("slider-fire-cooling-value").textContent = fireCooling;
+	document.getElementById("slider-fire-sparking-value").textContent = fireSparking;
 }
 
 function setSelectedSymbol(symbolValue) {
@@ -590,6 +602,7 @@ function getSelectedModeControlState() {
 
 function setModeSpecificControls(selected) {
 	document.querySelectorAll(".brightness").forEach(el => { el.style.display = selected.bri ? "block" : "none"; });
+	document.querySelectorAll(".fire").forEach(el => { el.style.display = selected.fire ? "block" : "none"; });
 	document.querySelectorAll(".speed").forEach(el => { el.style.display = selected.speed ? "block" : "none"; });
 	document.querySelectorAll(".functions-settings").forEach(el => { el.style.display = (selected.bri || selected.speed) ? "block" : "none"; });
 	document.querySelectorAll(".text").forEach(el => { el.style.display = selected.txt ? "block" : "none"; });
@@ -693,6 +706,12 @@ function sendBrightnessData(save) {
 	});
 	sendCmd(CMD.SET_BRIGHTNESS, payload + nstr(effectBri) + nstr(save ? 1 : 0));
 	debugMessage(`Brightness${debugMessageReconfigured}`);
+}
+
+function sendFireData(save) {
+	fireCooling = document.getElementById("slider-fire-cooling").value;
+	fireSparking = document.getElementById("slider-fire-sparking").value;
+	sendCmd(CMD.SET_FIRE, nstr(fireCooling) + nstr(fireSparking) + nstr(save ? 1 : 0));
 }
 
 function sendSpeedData(save) {
@@ -1073,6 +1092,9 @@ document.addEventListener("DOMContentLoaded", function() {
 				effectBri = event.target.value;
 				sendBrightnessData(false);
 			}
+			if (id === "slider-fire-cooling" || id === "slider-fire-sparking") {
+				sendFireData(false);
+			}
 			if (id === "slider-speed") {
 				effectSpeed = event.target.value;
 				sendSpeedData(false);
@@ -1186,6 +1208,12 @@ document.addEventListener("DOMContentLoaded", function() {
 		effectBri = event.target.value;
 		setSliders();
 		sendBrightnessData(true);
+	});
+	document.querySelectorAll(".fire input").forEach(slider => {
+		slider.addEventListener("change", () => {
+			sendFireData(true);
+			setSliders();
+		});
 	});
 	document.getElementById("slider-speed").addEventListener("change", event => {
 		effectSpeed = event.target.value;

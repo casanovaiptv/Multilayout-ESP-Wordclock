@@ -118,8 +118,11 @@ constexpr uint8_t MAX_HARDWARE_PIN = 39;
 static_assert(sizeof(G) <= hardwareSettings::StorageAddress,
               "Legacy configuration overlaps the hardware settings");
 static_assert(hardwareSettings::StorageAddress + sizeof(hardware) <=
+                  fireSettingsAddress,
+              "Hardware settings overlap fire settings");
+static_assert(fireSettingsAddress + sizeof(FireSettings) <=
                   POWER_CYCLE_COUNT_ADDRESS,
-              "Hardware settings overlap the power-cycle counter");
+              "Fire settings overlap the power-cycle counter");
 
 uint16_t powerCycleCount = 0; // Variable to store power cycle count
 
@@ -442,6 +445,7 @@ void setup() {
         G.color[Frame] = G.color[Foreground];
         G.effectBri = 2;
         G.effectSpeed = 5;
+        fireSettings = FireSettings{};
         G.client_nr = 0;
         G.secondVariant = SecondVariant::SECONDS_RING_ANIMATION;
         G.bitmapSymbol = BitmapSymbol::HEART;

@@ -40,6 +40,7 @@ private:
     };
 
     void rainbow();
+    void fire();
     void rainbowCycle();
     void rainbowSpiralCycle();
     bool getStaticScrollingTextInfo(const char *buf, StaticScrollingText &info);

@@ -136,6 +136,7 @@ template <class T> int readAnything(int ee, T &value) {
 bool write() {
     writeAnything(0, G);
     writeAnything(hardwareSettings::StorageAddress, hardware.sealed());
+    writeAnything(fireSettingsAddress, fireSettings);
     return EEPROM.commit();
 }
 
@@ -160,6 +161,9 @@ bool migrateSettings() {
 void read() {
     readAnything(0, G);
     readAnything(hardwareSettings::StorageAddress, hardware);
+    readAnything(fireSettingsAddress, fireSettings);
+    if (!fireSettings.valid())
+        fireSettings = FireSettings{};
 
 #if GENERAL_VERBOSE
     detail::printConfig();

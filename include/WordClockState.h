@@ -260,6 +260,21 @@ struct GLOBAL {
     uint8_t i2cSclPin;
 };
 GLOBAL G = {};
+
+// Separate record so upgrades preserve all existing EEPROM offsets.
+struct FireSettings {
+    uint16_t signature = 0xf101;
+    uint8_t cooling = 65;
+    uint8_t sparking = 120;
+
+    bool valid() const {
+        return signature == 0xf101 && cooling >= 20 && cooling <= 120 &&
+               sparking >= 40 && sparking <= 220;
+    }
+};
+constexpr uint16_t fireSettingsAddress = 496;
+FireSettings fireSettings;
+
 hardwareSettings::Settings hardware;
 uint16_t ringStart = 0;
 uint16_t physicalLedCount = 0;
@@ -343,6 +358,7 @@ enum CommandWords : uint8_t {
     COMMAND_MODE_COLOR = 6,
     COMMAND_MODE_DIGITAL_CLOCK = 7,
     COMMAND_MODE_SYMBOL = 8,
+    COMMAND_MODE_FIRE = 9,
     COMMAND_MODE_TRANSITION = 10,
 
     PLACEHOLDER_MAX_MODE = 19,
@@ -376,6 +392,7 @@ enum CommandWords : uint8_t {
     COMMAND_SET_IT_IS_VARIANT = 106,
     COMMAND_SET_HARDWARE_PINS = 107,
     COMMAND_SET_TIMEZONE = 108,
+    COMMAND_SET_FIRE = 111,
 
     COMMAND_SPEED = 152,
 

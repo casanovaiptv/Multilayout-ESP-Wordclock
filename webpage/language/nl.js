@@ -44,6 +44,7 @@ let TRANSLATION_NL = {
 			"seconds": "Seconden",
 			"digital-clock": "Digitale klok",
 			"scrollingtext": "Tekst",
+			"fire": "Vuur",
 			"rainbow": "Regenboog",
 			"color-change": "Kleurverandering",
 			"symbol": "Symbool"
@@ -91,6 +92,8 @@ let TRANSLATION_NL = {
 			"brightness": "Helderheid ",
 			"scrollingtext": "Tekst",
 			"save": "Opslaan",
+			"fire-cooling": "Afkoeling ",
+			"fire-sparking": "Vonken ",
 			"speed": "Snelheid ",
 			"leds": "Aantal LED's ",
 			"position": "Positie "

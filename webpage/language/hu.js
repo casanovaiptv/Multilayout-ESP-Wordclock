@@ -44,6 +44,7 @@ let TRANSLATION_HU = {
 			"seconds": "Másodperc",
 			"digital-clock": "Digitális",
 			"scrollingtext": "Futó felirat",
+			"fire": "Tűz",
 			"rainbow": "Szivárvány",
 			"color-change": "Szín megváltoztatása",
 			"symbol": "Szimbólum"
@@ -91,6 +92,8 @@ let TRANSLATION_HU = {
 			"brightness": "Fényerő",
 			"scrollingtext": "Futó felirat",
 			"save": "Mentés",
+			"fire-cooling": "Hűlés ",
+			"fire-sparking": "Szikrázás ",
 			"speed": "Sebesség",
 			"leds": "LED-ek száma",
 			"position": "Pozíció"

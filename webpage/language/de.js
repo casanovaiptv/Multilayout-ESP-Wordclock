@@ -95,6 +95,7 @@ let TRANSLATION_DE_DE = {
 			"seconds": "Sekunden",
 			"digital-clock": "Digitaluhr",
 			"scrollingtext": "Laufschrift",
+			"fire": "Feuer",
 			"rainbow": "Regenbogen",
 			"color-change": "Farbwechsel",
 			"symbol": "Symbol"
@@ -165,6 +166,8 @@ let TRANSLATION_DE_DE = {
 			"brightness": "Helligkeit ",
 			"scrollingtext": "Lauftext",
 			"save": "Speichern",
+			"fire-cooling": "Abkühlung ",
+			"fire-sparking": "Funkenflug ",
 			"speed": "Geschwindigkeit ",
 			"leds": "Anzahl LEDs ",
 			"position": "Position "

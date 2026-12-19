@@ -944,6 +944,7 @@ input:checked + .slider::before {
 }
 
 .brightness,
+.fire,
 .speed,
 .functions-settings,
 .leds,

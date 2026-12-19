@@ -44,6 +44,7 @@ let TRANSLATION_ES = {
 			"seconds": "Segundos",
 			"digital-clock": "Reloj Digital",
 			"scrollingtext": "Texto en Ejecución",
+			"fire": "Fuego",
 			"rainbow": "Arcoíris",
 			"color-change": "Cambio de color",
 			"symbol": "Símbolo"
@@ -91,6 +92,8 @@ let TRANSLATION_ES = {
 			"brightness": "Brillo ",
 			"scrollingtext": "Texto en Ejecución",
 			"save": "Ahorrar",
+			"fire-cooling": "Enfriamiento ",
+			"fire-sparking": "Chispas ",
 			"speed": "Velocidad ",
 			"leds": "Número de LEDs ",
 			"position": "Posición "

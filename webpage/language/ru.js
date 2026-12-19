@@ -44,6 +44,7 @@ let TRANSLATION_RU = {
 			"seconds": "Секунды",
 			"digital-clock": "Цифровые часы",
 			"scrollingtext": "Бегущий текст",
+			"fire": "Огонь",
 			"rainbow": "Радуга",
 			"color-change": "Изменение цвета",
 			"symbol": "Символ"
@@ -82,6 +83,8 @@ let TRANSLATION_RU = {
 			"brightness": "Светиться ",
 			"scrollingtext": "Бегущий текст",
 			"save": "сохранять",
+			"fire-cooling": "Охлаждение ",
+			"fire-sparking": "Искры ",
 			"speed": "Скорость ",
 			"leds": "Количество светодиодов ",
 			"position": "Позиция "

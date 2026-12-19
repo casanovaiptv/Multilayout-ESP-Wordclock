@@ -380,6 +380,11 @@
                                 <img src="./icons/mode-color-change.svg" class="icon" alt="icon" aria-hidden="true">
                                 <span data-i18next="functions.mode.color-change"></span>
                             </label>
+                            <label for="mode-fire" class="radio-select">
+                                <input id="mode-fire" type="radio" name="mode" value="fire">
+                                <img src="./icons/mode-fire.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.fire"></span>
+                            </label>
                             <label for="mode-symbol" class="radio-select">
                                 <input id="mode-symbol" type="radio" name="mode" value="symbol">
                                 <img src="./icons/mode-symbol.svg" class="icon" alt="icon" aria-hidden="true">
@@ -525,6 +530,14 @@
                         <div class="pure-control-group speed">
                             <label class="slider-label" for="slider-speed" data-i18next="functions.settings.speed"></label><span class="value" id="slider-speed-value">0</span>
                             <input id="slider-speed" type="range" min="1" max="10" value="0">
+                        </div>
+                        <div class="pure-control-group fire">
+                            <label class="slider-label" for="slider-fire-cooling" data-i18next="functions.settings.fire-cooling"></label><span class="value" id="slider-fire-cooling-value">0</span>
+                            <input id="slider-fire-cooling" type="range" min="20" max="120" value="65">
+                        </div>
+                        <div class="pure-control-group fire">
+                            <label class="slider-label" for="slider-fire-sparking" data-i18next="functions.settings.fire-sparking"></label><span class="value" id="slider-fire-sparking-value">0</span>
+                            <input id="slider-fire-sparking" type="range" min="40" max="220" value="120">
                         </div>
                         <div class="pure-control-group leds">
                             <label class="slider-label" for="slider-leds" data-i18next="functions.settings.leds"></label><span class="value" id="slider-leds-value">0</span>
