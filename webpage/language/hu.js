@@ -33,6 +33,13 @@ let TRANSLATION_HU = {
 	"functions": {
 		"h1": "Funkciók",
 		"color": {
+			"secondary": "Másodlagos szín",
+			"mode": {
+				"label": "Színmód",
+				"monochrome": "Monokróm",
+				"polychrome": "Polikróm",
+				"word_random": "Szavanként véletlen"
+			},
 			"foreground": "Új ismeretek",
 			"background": "Háttér",
 			"frame": "Keret"
@@ -328,6 +335,16 @@ let TRANSLATION_HU = {
 	"smart-home": {
 		"h1": "Okos Otthon",
 		"mqtt": {
+			"status": "Állapot",
+			"status-not-configured": "Nincs beállítva",
+			"status-connected": "Csatlakozva",
+			"status-disconnected": "Nincs csatlakozva",
+			"status-server-not-found": "A szerver nem található",
+			"status-unreachable": "A szerver nem elérhető",
+			"status-bad-credentials": "Elutasítva: hibás belépési adatok",
+			"status-unauthorized": "Elutasítva: nincs jogosultság",
+			"status-bad-client-id": "Elutasítva: érvénytelen kliensazonosító",
+			"status-refused": "A szerver elutasította",
 			"h2": "MQTT",
 			"text": "A Szövegóra szoftver lehetőséget ad a MQTT-illesztőfelületen történő irányításra. Itt lehet összekapcsolni a Home-Assistant-Setup-ot az Órával, hogy az alapvető funkciókat irányítani lehessen.",
 			"activate": "MQTT aktiválása",

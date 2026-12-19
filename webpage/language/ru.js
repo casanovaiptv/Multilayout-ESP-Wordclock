@@ -33,6 +33,13 @@ let TRANSLATION_RU = {
 	"functions": {
 		"h1": "Характеристики",
 		"color": {
+			"secondary": "Дополнительный цвет",
+			"mode": {
+				"label": "Режим цвета",
+				"monochrome": "Монохром",
+				"polychrome": "Полихром",
+				"word_random": "Случайно по словам"
+			},
 			"foreground": "Передний план",
 			"background": "Фон",
 			"frame": "Рама"
@@ -319,6 +326,16 @@ let TRANSLATION_RU = {
 	"smart-home": {
 		"h1": "Умный дом",
 		"mqtt": {
+			"status": "Статус",
+			"status-not-configured": "Не настроено",
+			"status-connected": "Подключено",
+			"status-disconnected": "Не подключено",
+			"status-server-not-found": "Сервер не найден",
+			"status-unreachable": "Сервер недоступен",
+			"status-bad-credentials": "Отклонено: неверные учётные данные",
+			"status-unauthorized": "Отклонено: нет доступа",
+			"status-bad-client-id": "Отклонено: неверный Client-ID",
+			"status-refused": "Отклонено сервером",
 			"h2": "MQTT",
 			"text": "Программное обеспечение Word Clock предлагает возможность управления через интерфейс MQTT. Вы можете интегрировать часы в существующую систему домашнего помощника, чтобы иметь возможность управлять элементарными функциями.",
 			"activate": "Включить MQTT",

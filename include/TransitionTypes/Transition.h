@@ -143,6 +143,7 @@ protected:
 
     uint8_t maxRows, maxCols;
     bool firstSave = true;
+    bool paletteActive = false;
     uint16_t sizeofColumn;
     RgbfColor **old;
     RgbfColor **act;

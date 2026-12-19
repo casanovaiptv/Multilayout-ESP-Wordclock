@@ -11,16 +11,40 @@
 
 #define RETRY_INTERVALL 3600000 // 1 Hour
 
-extern WiFiClient client;
+#ifdef ESP32
+#include <atomic>
+#endif
+// The weather client must never reuse the broker's socket.
+static WiFiClient brokerClient;
 
 // Static PubSubClient callbacks need a way back to the single Mqtt instance.
 Mqtt *mqttInstance = nullptr;
 
-PubSubClient mqttClient(client);
+PubSubClient mqttClient(brokerClient);
 
 // Keep inbound payloads bounded; PubSubClient's default buffer is smaller, but
 // discovery raises it and callbacks should still avoid variable-length stacks.
 static constexpr unsigned int MQTT_MAX_PAYLOAD_LENGTH = 512;
+
+static constexpr int32_t MQTT_CONNECT_TIMEOUT_MS = 2000;
+
+static const char *mqttFailure = "disconnected";
+
+static const char *failureForState(int state) {
+    switch (state) {
+    case MQTT_CONNECT_BAD_CREDENTIALS:
+        return "bad-credentials";
+    case MQTT_CONNECT_UNAUTHORIZED:
+        return "unauthorized";
+    case MQTT_CONNECT_BAD_CLIENT_ID:
+        return "bad-client-id";
+    case MQTT_CONNECT_BAD_PROTOCOL:
+    case MQTT_CONNECT_UNAVAILABLE:
+        return "refused";
+    default:
+        return "unreachable";
+    }
+}
 
 // Home Assistant's birth message: HA publishes this when it (re)starts, the cue
 // to re-announce discovery and state.
@@ -381,103 +405,150 @@ void Mqtt::processBrightness(const JsonDocument &doc) {
 
 //------------------------------------------------------------------------------
 
-/* Description:
+// Only the connect task touches the MQTT transport during a handshake.
+// Settings and web events remain on the main loop, including all callbacks.
+namespace broker {
+static MqttData settings;
+static const char *result = nullptr;
+static bool restart = false;
+static uint32_t lastAttempt;
+static uint8_t attempts;
+#ifdef ESP32
+static std::atomic<bool> busy{false};
+#else
+static bool busy = false;
+#endif
 
-This function checks if a character array representing an MQTT user is empty. An
-MQTT user is considered empty if it contains only null characters ('\0') up to
-the specified length.
-
-Input:
-
-None
-Output:
-
-true if the MQTT user array is empty.
-false if the MQTT user array is not empty.
-*/
-
-/* static */ bool Mqtt::checkIfMqttUserIsEmpty() {
-    for (uint8_t i = 0; i < PAYLOAD_LENGTH; i++) {
-        if (G.mqtt.user[i] != '\0' && !isSpace(G.mqtt.user[i])) {
-            return false; // Array is not empty
-        }
+static const char *connectOnce() {
+    IPAddress ip;
+#ifdef ESP8266
+    int resolved =
+        WiFi.hostByName(settings.serverAdress, ip, MQTT_CONNECT_TIMEOUT_MS);
+    brokerClient.setTimeout(MQTT_CONNECT_TIMEOUT_MS);
+#else
+    int resolved = WiFi.hostByName(settings.serverAdress, ip);
+#endif
+    if (resolved != 1)
+        return "server-not-found";
+#ifdef ESP8266
+    if (!brokerClient.connect(ip, settings.port))
+#else
+    if (!brokerClient.connect(ip, settings.port, MQTT_CONNECT_TIMEOUT_MS))
+#endif
+        return "unreachable";
+    mqttClient.setServer(ip, settings.port);
+    mqttClient.setSocketTimeout(2);
+    String availability = String(settings.topic) + "/availability";
+    bool anonymous = true;
+    for (auto c : settings.user)
+        if (c && !isSpace(c))
+            anonymous = false;
+    bool ok = mqttClient.connect(settings.clientId,
+                                 anonymous ? nullptr : settings.user,
+                                 anonymous ? nullptr : settings.password,
+                                 availability.c_str(), 0, true, "offline");
+    if (!ok) {
+        brokerClient.stop();
+        return failureForState(mqttClient.state());
     }
-    return true; // Array is empty
+    return "connected";
 }
 
-//------------------------------------------------------------------------------
-
-/* Description:
-
-This function initializes an MQTT client connection on an ESP8266 device using
-the PubSubClient library. It sets up the MQTT client with the provided MQTT
-server address, port, client ID, and other optional parameters such as user
-credentials and topic subscription.
-
-Input:
-
-None
-Output:
-
-None
-*/
+static void run(void *) {
+    result = connectOnce();
+    busy = false;
+#ifdef ESP32
+    vTaskDelete(nullptr);
+#endif
+}
+} // namespace broker
 
 void Mqtt::init() {
-    mqttClient.setServer(G.mqtt.serverAdress, G.mqtt.port);
-    mqttClient.setCallback(callback);
-
-    // Configure LWT (Last Will and Testament)
-    String availabilityTopic = String(G.mqtt.topic) + "/availability";
-
-    if (checkIfMqttUserIsEmpty()) {
-        mqttClient.connect(G.mqtt.clientId, availabilityTopic.c_str(),
-                           0,          // QoS
-                           true,       // retain
-                           "offline"); // Last Will Message
-    } else {
-        mqttClient.connect(G.mqtt.clientId, G.mqtt.user, G.mqtt.password,
-                           availabilityTopic.c_str(),
-                           0,          // QoS
-                           true,       // retain
-                           "offline"); // Last Will Message
+    if (broker::busy) {
+        broker::restart = true;
+        return;
     }
-    delay(50);
+    broker::restart = false;
+    broker::result = nullptr;
+    if (mqttClient.connected()) {
+        mqttClient.publish(
+            (String(broker::settings.topic) + "/availability").c_str(),
+            "offline", true);
+        mqttClient.disconnect();
+    }
+    brokerClient.stop();
+    mqttFailure = "disconnected";
+    if (!G.mqtt.state || !G.mqtt.serverAdress[0] ||
+        WiFi.status() != WL_CONNECTED) {
+        notifyStatus();
+        return;
+    }
+    mqttClient.setCallback(callback);
+    broker::settings = G.mqtt;
+    broker::lastAttempt = millis();
+    broker::busy = true;
+#ifdef ESP32
+    if (xTaskCreate(broker::run, "mqtt-connect", 6144, nullptr, 1, nullptr) !=
+        pdPASS) {
+        broker::busy = false;
+        mqttFailure = "unreachable";
+    }
+#else
+    broker::run(nullptr);
+#endif
+    notifyStatus();
+}
 
+void Mqtt::finishConnect() {
+    if (broker::busy)
+        return;
+    if (broker::restart) {
+        init();
+        return;
+    }
+    if (!broker::result)
+        return;
+    const char *result = broker::result;
+    broker::result = nullptr;
+    if (!strcmp(result, "connected")) {
+        broker::attempts = 0;
+        mqttFailure = "disconnected";
+        subscribeTopics();
+    } else {
+        mqttFailure = result;
+        Serial.printf("MQTT: %s\n", result);
+    }
+    notifyStatus();
+}
+
+void Mqtt::subscribeTopics() {
+    String availabilityTopic = String(G.mqtt.topic) + "/availability";
     // Send online status immediately after connection
     mqttClient.publish(availabilityTopic.c_str(), "online", true);
 
     // Main control
     mqttClient.subscribe((std::string(G.mqtt.topic) + "/cmd").c_str());
-    delay(50);
 
     // Re-announce discovery and state when Home Assistant (re)starts.
     mqttClient.subscribe(HOMEASSISTANT_STATUS_TOPIC);
-    delay(50);
 
     // Additional Topics
     mqttClient.subscribe(
         (std::string(G.mqtt.topic) + "/scrolltext/set").c_str());
-    delay(50);
     mqttClient.subscribe(
         (std::string(G.mqtt.topic) + "/effect_speed/set").c_str());
-    delay(50);
     mqttClient.subscribe(
         (std::string(G.mqtt.topic) + "/auto_brightness/set").c_str());
-    delay(50);
 
     // Transition settings
     mqttClient.subscribe(
         (std::string(G.mqtt.topic) + "/transition_type/set").c_str());
-    delay(50);
     mqttClient.subscribe(
         (std::string(G.mqtt.topic) + "/transition_colorize/set").c_str());
-    delay(50);
     mqttClient.subscribe(
         (std::string(G.mqtt.topic) + "/transition_duration/set").c_str());
-    delay(50);
     mqttClient.subscribe(
         (std::string(G.mqtt.topic) + "/transition_speed/set").c_str());
-    delay(50);
 
     if (isConnected()) {
         Serial.println("MQTT Connected");
@@ -504,28 +575,13 @@ None
 */
 
 void Mqtt::reInit() {
-    static uint8_t retryCount = 0;
-    static uint32_t lastRetryTime = 0;
-    static uint32_t retryIntervall = RETRY_INTERVALL_WITHIN_5_MINUTES;
-
-    if (millis() - lastRetryTime >= retryIntervall) {
-        retryCount++;
-        Serial.print("Reconnecting to MQTT Server. Try ");
-        Serial.println(retryCount);
-        lastRetryTime = millis();
-
+    const uint32_t wait = broker::attempts < MAX_RETRIES_WITHIN_5_MINUTES
+                              ? RETRY_INTERVALL_WITHIN_5_MINUTES
+                              : RETRY_INTERVALL;
+    if (millis() - broker::lastAttempt >= wait) {
+        if (broker::attempts < MAX_RETRIES_WITHIN_5_MINUTES)
+            ++broker::attempts;
         init();
-
-        if (retryCount >= MAX_RETRIES_WITHIN_5_MINUTES) {
-            Serial.println("Switched to hourly MQTT connect retry");
-            retryIntervall = RETRY_INTERVALL;
-            retryCount = 0;
-        }
-
-        if (isConnected()) {
-            retryCount = 0;
-            retryIntervall = RETRY_INTERVALL_WITHIN_5_MINUTES;
-        }
     }
 }
 
@@ -546,7 +602,29 @@ true if the MQTT client is connected to the broker.
 false if the MQTT client is not connected to the broker.
  */
 
-bool Mqtt::isConnected() { return mqttClient.connected(); }
+bool Mqtt::isConnected() {
+    return !broker::busy && !broker::result && mqttClient.connected();
+}
+
+const char *Mqtt::status() {
+    if (!G.mqtt.state || !G.mqtt.serverAdress[0])
+        return "not-configured";
+    if (WiFi.status() != WL_CONNECTED)
+        return "disconnected";
+    return isConnected() ? "connected" : mqttFailure;
+}
+
+void Mqtt::notifyStatus() {
+    static const char *previous = "";
+    const char *current = status();
+    if (!strcmp(previous, current))
+        return;
+    previous = current;
+    char message[96];
+    snprintf(message, sizeof(message),
+             "{\"command\":\"mqtt-status\",\"status\":\"%s\"}", current);
+    webSocket.broadcastTXT(message, strlen(message));
+}
 
 //------------------------------------------------------------------------------
 
@@ -569,10 +647,17 @@ void Mqtt::loop() {
     static uint32_t lastStateUpdate = 0;
     const uint32_t STATE_UPDATE_INTERVAL = 30000; // Alle 30 Sekunden
 
+    finishConnect();
+    if (broker::busy || !G.mqtt.state || !G.mqtt.serverAdress[0] ||
+        WiFi.status() != WL_CONNECTED)
+        return;
     if (!isConnected()) {
+        notifyStatus();
         reInit();
+        return;
     }
     mqttClient.loop();
+    notifyStatus();
 
     // Regular status update
     if (millis() - lastStateUpdate >= STATE_UPDATE_INTERVAL) {
@@ -786,6 +871,8 @@ None
 */
 
 void Mqtt::sendState() {
+    if (!isConnected())
+        return;
     // Main status
     {
         StaticJsonDocument<200> doc;
@@ -931,6 +1018,8 @@ None
 */
 
 void Mqtt::sendDiscovery() {
+    if (!isConnected())
+        return;
     // The MAC is the stable device identifier and the base for every entity's
     // unique_id, so renaming the MQTT base topic never orphans the device. The
     // colon-free variant is used in the discovery topic path.

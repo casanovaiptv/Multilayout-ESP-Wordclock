@@ -184,6 +184,26 @@ public:
 
     virtual void show(FrontWord word) = 0;
 
+    // Tag cells by word, even if a layout draws it across multiple rows.
+    void showTagged(FrontWord word) {
+        if (wordPalette.mode != 2 || colsWordMatrix() > wordColumns ||
+            rowsWordMatrix() > MAX_ROW_SIZE) {
+            show(word);
+            return;
+        }
+        uint32_t previous[MAX_ROW_SIZE];
+        memcpy(previous, frontMatrix, sizeof(previous));
+        show(word);
+        for (uint8_t r = 0; r < rowsWordMatrix(); ++r) {
+            uint32_t added = frontMatrix[r] & ~previous[r];
+            for (uint8_t bit = 0; added; ++bit, added >>= 1) {
+                if ((added & 1u) && bit < colsWordMatrix())
+                    wordTags[r][colsWordMatrix() - 1 - bit] =
+                        static_cast<uint8_t>(word) + 1;
+            }
+        }
+    }
+
     virtual LanguageAbbreviation usedLang() = 0;
 
     virtual inline const uint8_t numPixelsFrameMatrix() { return 0; }

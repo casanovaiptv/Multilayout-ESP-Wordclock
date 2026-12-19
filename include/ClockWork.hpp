@@ -736,44 +736,44 @@ void ClockWork::countdownToMidnight() {
     switch (_second) {
     case 50:
         if (!usedClockType->hasOnlyQuarterLayout()) {
-            usedClockType->show(FrontWord::min_10);
+            usedClockType->showTagged(FrontWord::min_10);
         } else {
-            usedClockType->show(FrontWord::hour_10);
+            usedClockType->showTagged(FrontWord::hour_10);
         }
         break;
     case 51:
-        usedClockType->show(FrontWord::hour_9);
+        usedClockType->showTagged(FrontWord::hour_9);
         break;
     case 52:
-        usedClockType->show(FrontWord::hour_8);
+        usedClockType->showTagged(FrontWord::hour_8);
         break;
     case 53:
-        usedClockType->show(FrontWord::hour_7);
+        usedClockType->showTagged(FrontWord::hour_7);
         break;
     case 54:
-        usedClockType->show(FrontWord::hour_6);
+        usedClockType->showTagged(FrontWord::hour_6);
         break;
     case 55:
         if (!usedClockType->hasOnlyQuarterLayout()) {
-            usedClockType->show(FrontWord::min_5);
+            usedClockType->showTagged(FrontWord::min_5);
         } else {
-            usedClockType->show(FrontWord::hour_5);
+            usedClockType->showTagged(FrontWord::hour_5);
         }
         break;
     case 56:
-        usedClockType->show(FrontWord::hour_4);
+        usedClockType->showTagged(FrontWord::hour_4);
         break;
     case 57:
-        usedClockType->show(FrontWord::hour_3);
+        usedClockType->showTagged(FrontWord::hour_3);
         break;
     case 58:
-        usedClockType->show(FrontWord::hour_2);
+        usedClockType->showTagged(FrontWord::hour_2);
         break;
     case 59:
         if (usedClockType->usedLang() == LanguageAbbreviation::DE) {
-            usedClockType->show(FrontWord::eins);
+            usedClockType->showTagged(FrontWord::eins);
         } else {
-            usedClockType->show(FrontWord::hour_1);
+            usedClockType->showTagged(FrontWord::hour_1);
         }
         break;
     default:
@@ -846,9 +846,9 @@ uint8_t ClockWork::determineWhichMinuteVariant() {
 void ClockWork::showSpecialWordBeen(const uint8_t min) {
     if (usedClockType->hasSpecialWordBeen()) {
         if (min == 0) {
-            usedClockType->show(FrontWord::nur);
+            usedClockType->showTagged(FrontWord::nur);
         } else {
-            usedClockType->show(FrontWord::gewesen);
+            usedClockType->showTagged(FrontWord::gewesen);
         }
     }
 }
@@ -865,26 +865,26 @@ bool ClockWork::checkIfClockHasMinuteInWordsAndItIsSet() {
 void ClockWork::showMinuteInWords(const uint8_t min) {
     if (checkIfClockHasMinuteInWordsAndItIsSet()) {
         if (min > 0) {
-            usedClockType->show(FrontWord::plus);
-            usedClockType->show(FrontWord::minute);
+            usedClockType->showTagged(FrontWord::plus);
+            usedClockType->showTagged(FrontWord::minute);
             if (min % 5 > 1) {
-                usedClockType->show(FrontWord::minuten);
+                usedClockType->showTagged(FrontWord::minuten);
             }
         }
         switch (min) {
         case 0:
             break;
         case 1:
-            usedClockType->show(FrontWord::m_num1);
+            usedClockType->showTagged(FrontWord::m_num1);
             break;
         case 2:
-            usedClockType->show(FrontWord::m_num2);
+            usedClockType->showTagged(FrontWord::m_num2);
             break;
         case 3:
-            usedClockType->show(FrontWord::m_num3);
+            usedClockType->showTagged(FrontWord::m_num3);
             break;
         case 4:
-            usedClockType->show(FrontWord::m_num4);
+            usedClockType->showTagged(FrontWord::m_num4);
             break;
 
         default:
@@ -997,57 +997,57 @@ bool ClockWork::hasDreiviertelAndCheckForUsage() {
 
 void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
     if (usedClockType->has60MinuteLayout()) {
-        usedClockType->show(FrontWord::uhr);
+        usedClockType->showTagged(FrontWord::uhr);
 
         if (min == 0) {
             fullHour = true;
         } else if (min > 0) {
-            usedClockType->show(getFrontWordForNum(min));
-            usedClockType->show(FrontWord::und);
+            usedClockType->showTagged(getFrontWordForNum(min));
+            usedClockType->showTagged(FrontWord::und);
         }
 
         if (min == 1) {
-            usedClockType->show(FrontWord::minute);
+            usedClockType->showTagged(FrontWord::minute);
         } else if (min > 1) {
-            usedClockType->show(FrontWord::minuten);
+            usedClockType->showTagged(FrontWord::minuten);
         }
     } else if (usedClockType->hasOnlyQuarterLayout()) {
 
         if (8 <= min && min <= 22) {
             if (G.languageVariant[ItIs15]) {
-                usedClockType->show(FrontWord::viertel);
+                usedClockType->showTagged(FrontWord::viertel);
                 offsetHour = 1;
             } else {
                 // A Quarter past
                 if (G.languageVariant[EN_ShowAQuarter]) {
-                    usedClockType->show(FrontWord::a_quarter);
+                    usedClockType->showTagged(FrontWord::a_quarter);
                 }
-                usedClockType->show(FrontWord::viertel);
-                usedClockType->show(FrontWord::v_nach);
+                usedClockType->showTagged(FrontWord::viertel);
+                usedClockType->showTagged(FrontWord::v_nach);
             }
         } else if (23 <= min && min <= 37) { // half
             if (G.clockTypeDef == Eng10x11 || G.clockTypeDef == It10x11 ||
                 G.clockTypeDef == Es10x11 || G.clockTypeDef == Ro10x11) {
-                usedClockType->show(FrontWord::halb);
-                usedClockType->show(FrontWord::nach);
+                usedClockType->showTagged(FrontWord::halb);
+                usedClockType->showTagged(FrontWord::nach);
             } else {
                 if (G.clockTypeDef == Fr10x11 || G.clockTypeDef == Ru10x11) {
-                    usedClockType->show(FrontWord::halb);
+                    usedClockType->showTagged(FrontWord::halb);
                 } else {
-                    usedClockType->show(FrontWord::halb);
+                    usedClockType->showTagged(FrontWord::halb);
                     offsetHour = 1;
                 }
             }
         } else if (38 <= min && min <= 52) { // quarter to
             if (hasDreiviertelAndCheckForUsage()) {
-                usedClockType->show(FrontWord::dreiviertel);
+                usedClockType->showTagged(FrontWord::dreiviertel);
             } else {
                 // A Quarter to
                 if (G.languageVariant[EN_ShowAQuarter]) {
-                    usedClockType->show(FrontWord::a_quarter);
+                    usedClockType->showTagged(FrontWord::a_quarter);
                 }
-                usedClockType->show(FrontWord::viertel);
-                usedClockType->show(FrontWord::v_vor);
+                usedClockType->showTagged(FrontWord::viertel);
+                usedClockType->showTagged(FrontWord::v_vor);
             }
             offsetHour = 1;
         } else if (53 <= min && min <= 59) { // almost full hour
@@ -1060,13 +1060,13 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
 
         switch (min) {
         case 0: // full hour
-            usedClockType->show(FrontWord::uhr);
+            usedClockType->showTagged(FrontWord::uhr);
             fullHour = true;
             break;
         case 1:
-            usedClockType->show(FrontWord::min_1);
-            usedClockType->show(FrontWord::minute);
-            usedClockType->show(FrontWord::nach);
+            usedClockType->showTagged(FrontWord::min_1);
+            usedClockType->showTagged(FrontWord::minute);
+            usedClockType->showTagged(FrontWord::nach);
             break;
         case 2:
         case 3:
@@ -1077,48 +1077,48 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
         case 8:
         case 9:
         case 10:
-            usedClockType->show(getFrontWordForNum(min));
+            usedClockType->showTagged(getFrontWordForNum(min));
             if (G.clockTypeDef != Fr10x11) {
-                usedClockType->show(FrontWord::nach);
+                usedClockType->showTagged(FrontWord::nach);
             }
             break;
         case 11:
         case 12:
         case 13:
         case 14:
-            usedClockType->show(getFrontWordForNum(min));
-            usedClockType->show(FrontWord::nach);
+            usedClockType->showTagged(getFrontWordForNum(min));
+            usedClockType->showTagged(FrontWord::nach);
             break;
         case 15: // quarter past
             if (G.languageVariant[ItIs15]) {
-                usedClockType->show(FrontWord::viertel);
+                usedClockType->showTagged(FrontWord::viertel);
                 offsetHour = 1;
             } else {
                 // A Quarter past
                 if (G.languageVariant[EN_ShowAQuarter]) {
-                    usedClockType->show(FrontWord::a_quarter);
+                    usedClockType->showTagged(FrontWord::a_quarter);
                 }
-                usedClockType->show(FrontWord::viertel);
-                usedClockType->show(FrontWord::v_nach);
+                usedClockType->showTagged(FrontWord::viertel);
+                usedClockType->showTagged(FrontWord::v_nach);
             }
             break;
         case 16:
         case 17:
         case 18:
         case 19:
-            usedClockType->show(getFrontWordForNum(min));
-            usedClockType->show(FrontWord::nach);
+            usedClockType->showTagged(getFrontWordForNum(min));
+            usedClockType->showTagged(FrontWord::nach);
             break;
         case 20:
             if (hasTwentyAndCheckForUsage()) {
-                usedClockType->show(FrontWord::min_20);
+                usedClockType->showTagged(FrontWord::min_20);
                 if (G.clockTypeDef != Fr10x11) {
-                    usedClockType->show(FrontWord::nach);
+                    usedClockType->showTagged(FrontWord::nach);
                 }
             } else {
-                usedClockType->show(FrontWord::min_10);
-                usedClockType->show(FrontWord::vor);
-                usedClockType->show(FrontWord::halb);
+                usedClockType->showTagged(FrontWord::min_10);
+                usedClockType->showTagged(FrontWord::vor);
+                usedClockType->showTagged(FrontWord::halb);
                 offsetHour = 1;
             }
             break;
@@ -1128,57 +1128,57 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
         case 24:
         case 25:
             if (usedClockType->hasTwentyfive()) {
-                usedClockType->show(FrontWord::min_25);
+                usedClockType->showTagged(FrontWord::min_25);
                 if (G.clockTypeDef != Fr10x11) {
-                    usedClockType->show(FrontWord::nach);
+                    usedClockType->showTagged(FrontWord::nach);
                 }
             } else {
-                usedClockType->show(FrontWord::min_5);
-                usedClockType->show(FrontWord::vor);
-                usedClockType->show(FrontWord::halb);
+                usedClockType->showTagged(FrontWord::min_5);
+                usedClockType->showTagged(FrontWord::vor);
+                usedClockType->showTagged(FrontWord::halb);
                 offsetHour = 1;
             }
             break;
         case 26:
         case 27:
         case 28:
-            usedClockType->show(getFrontWordForNum(30 - min));
-            usedClockType->show(FrontWord::vor);
-            usedClockType->show(FrontWord::halb);
+            usedClockType->showTagged(getFrontWordForNum(30 - min));
+            usedClockType->showTagged(FrontWord::vor);
+            usedClockType->showTagged(FrontWord::halb);
             offsetHour = 1;
             break;
         case 29:
-            usedClockType->show(FrontWord::min_1);
-            usedClockType->show(FrontWord::minute);
-            usedClockType->show(FrontWord::vor);
-            usedClockType->show(FrontWord::halb);
+            usedClockType->showTagged(FrontWord::min_1);
+            usedClockType->showTagged(FrontWord::minute);
+            usedClockType->showTagged(FrontWord::vor);
+            usedClockType->showTagged(FrontWord::halb);
             offsetHour = 1;
             break;
         case 30: // half
             if (G.clockTypeDef == Tr10x11) {
-                usedClockType->show(FrontWord::halb);
+                usedClockType->showTagged(FrontWord::halb);
                 fullHour = true;
             } else if (G.clockTypeDef == Eng10x11 ||
                        G.clockTypeDef == Eng08x08 ||
                        G.clockTypeDef == It10x11 || G.clockTypeDef == Ro10x11 ||
                        G.clockTypeDef == Es10x11 ||
                        G.clockTypeDef == Es08x08Cuarto) {
-                usedClockType->show(FrontWord::halb);
-                usedClockType->show(FrontWord::nach);
+                usedClockType->showTagged(FrontWord::halb);
+                usedClockType->showTagged(FrontWord::nach);
             } else {
                 if (G.clockTypeDef == Fr10x11 || G.clockTypeDef == Ru10x11) {
-                    usedClockType->show(FrontWord::halb);
+                    usedClockType->showTagged(FrontWord::halb);
                 } else {
-                    usedClockType->show(FrontWord::halb);
+                    usedClockType->showTagged(FrontWord::halb);
                     offsetHour = 1;
                 }
             }
             break;
         case 31:
-            usedClockType->show(FrontWord::min_1);
-            usedClockType->show(FrontWord::minute);
-            usedClockType->show(FrontWord::nach);
-            usedClockType->show(FrontWord::halb);
+            usedClockType->showTagged(FrontWord::min_1);
+            usedClockType->showTagged(FrontWord::minute);
+            usedClockType->showTagged(FrontWord::nach);
+            usedClockType->showTagged(FrontWord::halb);
             offsetHour = 1;
             break;
         case 32:
@@ -1186,16 +1186,16 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
         case 34:
         case 35:
             if (usedClockType->hasThirtyfive()) {
-                usedClockType->show(FrontWord::min_35);
-                usedClockType->show(FrontWord::nach);
+                usedClockType->showTagged(FrontWord::min_35);
+                usedClockType->showTagged(FrontWord::nach);
             } else if (usedClockType->hasTwentyfive()) {
-                usedClockType->show(FrontWord::min_25);
-                usedClockType->show(FrontWord::vor);
+                usedClockType->showTagged(FrontWord::min_25);
+                usedClockType->showTagged(FrontWord::vor);
                 offsetHour = 1;
             } else {
-                usedClockType->show(FrontWord::min_5);
-                usedClockType->show(FrontWord::nach);
-                usedClockType->show(FrontWord::halb);
+                usedClockType->showTagged(FrontWord::min_5);
+                usedClockType->showTagged(FrontWord::nach);
+                usedClockType->showTagged(FrontWord::halb);
                 offsetHour = 1;
             }
             break;
@@ -1203,21 +1203,21 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
         case 37:
         case 38:
         case 39:
-            usedClockType->show(getFrontWordForNum(min - 30));
-            usedClockType->show(FrontWord::nach);
-            usedClockType->show(FrontWord::halb);
+            usedClockType->showTagged(getFrontWordForNum(min - 30));
+            usedClockType->showTagged(FrontWord::nach);
+            usedClockType->showTagged(FrontWord::halb);
             offsetHour = 1;
             break;
         case 40:
             if (usedClockType->hasForty()) {
-                usedClockType->show(FrontWord::min_40);
+                usedClockType->showTagged(FrontWord::min_40);
             } else if (hasTwentyAndCheckForUsage()) {
-                usedClockType->show(FrontWord::min_20);
-                usedClockType->show(FrontWord::vor);
+                usedClockType->showTagged(FrontWord::min_20);
+                usedClockType->showTagged(FrontWord::vor);
             } else {
-                usedClockType->show(FrontWord::min_10);
-                usedClockType->show(FrontWord::nach);
-                usedClockType->show(FrontWord::halb);
+                usedClockType->showTagged(FrontWord::min_10);
+                usedClockType->showTagged(FrontWord::nach);
+                usedClockType->showTagged(FrontWord::halb);
             }
             if (G.clockTypeDef != Tr10x11) {
                 offsetHour = 1;
@@ -1227,23 +1227,23 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
         case 42:
         case 43:
         case 44:
-            usedClockType->show(getFrontWordForNum(60 - min));
-            usedClockType->show(FrontWord::vor);
+            usedClockType->showTagged(getFrontWordForNum(60 - min));
+            usedClockType->showTagged(FrontWord::vor);
             offsetHour = 1;
             break;
         case 45: // quarter to
             if (G.clockTypeDef == Tr10x11) {
-                usedClockType->show(FrontWord::min_45);
-                usedClockType->show(FrontWord::nach);
+                usedClockType->showTagged(FrontWord::min_45);
+                usedClockType->showTagged(FrontWord::nach);
             } else if (hasDreiviertelAndCheckForUsage()) {
-                usedClockType->show(FrontWord::dreiviertel);
+                usedClockType->showTagged(FrontWord::dreiviertel);
             } else {
                 // A Quarter to
                 if (G.languageVariant[EN_ShowAQuarter]) {
-                    usedClockType->show(FrontWord::a_quarter);
+                    usedClockType->showTagged(FrontWord::a_quarter);
                 }
-                usedClockType->show(FrontWord::viertel);
-                usedClockType->show(FrontWord::v_vor);
+                usedClockType->showTagged(FrontWord::viertel);
+                usedClockType->showTagged(FrontWord::v_vor);
             }
             if (G.clockTypeDef != Tr10x11) {
                 offsetHour = 1;
@@ -1255,10 +1255,10 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
         case 49:
         case 50:
             if (usedClockType->hasFifty()) {
-                usedClockType->show(FrontWord::min_50);
+                usedClockType->showTagged(FrontWord::min_50);
             } else {
-                usedClockType->show(getFrontWordForNum(60 - min));
-                usedClockType->show(FrontWord::vor);
+                usedClockType->showTagged(getFrontWordForNum(60 - min));
+                usedClockType->showTagged(FrontWord::vor);
             }
             if (G.clockTypeDef != Tr10x11) {
                 offsetHour = 1;
@@ -1270,10 +1270,10 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
         case 54:
         case 55:
             if (usedClockType->hasFiftyFive()) {
-                usedClockType->show(FrontWord::min_55);
+                usedClockType->showTagged(FrontWord::min_55);
             } else {
-                usedClockType->show(getFrontWordForNum(60 - min));
-                usedClockType->show(FrontWord::vor);
+                usedClockType->showTagged(getFrontWordForNum(60 - min));
+                usedClockType->showTagged(FrontWord::vor);
             }
             if (G.clockTypeDef != Tr10x11) {
                 offsetHour = 1;
@@ -1282,15 +1282,15 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
         case 56:
         case 57:
         case 58:
-            usedClockType->show(getFrontWordForNum(60 - min));
-            usedClockType->show(FrontWord::minuten);
-            usedClockType->show(FrontWord::vor);
+            usedClockType->showTagged(getFrontWordForNum(60 - min));
+            usedClockType->showTagged(FrontWord::minuten);
+            usedClockType->showTagged(FrontWord::vor);
             offsetHour = 1;
             break;
         case 59:
-            usedClockType->show(FrontWord::min_1);
-            usedClockType->show(FrontWord::minute);
-            usedClockType->show(FrontWord::vor);
+            usedClockType->showTagged(FrontWord::min_1);
+            usedClockType->showTagged(FrontWord::minute);
+            usedClockType->showTagged(FrontWord::vor);
             offsetHour = 1;
             break;
         default:
@@ -1323,85 +1323,85 @@ void ClockWork::setHour(uint8_t hour, const bool fullHour) {
     switch (hour) {
     case 0:
         if (turkishBaseHour) {
-            usedClockType->show(FrontWord::hour_0);
+            usedClockType->showTagged(FrontWord::hour_0);
         } else if (midnight) {
-            usedClockType->show(FrontWord::hour_0);
+            usedClockType->showTagged(FrontWord::hour_0);
         } else {
-            usedClockType->show(FrontWord::hour_12);
+            usedClockType->showTagged(FrontWord::hour_12);
         }
         break;
     case 1:
         if (fullHour || usedClockType->usedLang() != LanguageAbbreviation::DE) {
-            usedClockType->show(FrontWord::hour_1);
+            usedClockType->showTagged(FrontWord::hour_1);
         } else {
-            usedClockType->show(FrontWord::eins);
+            usedClockType->showTagged(FrontWord::eins);
         }
         break;
     case 2:
-        usedClockType->show(FrontWord::hour_2);
+        usedClockType->showTagged(FrontWord::hour_2);
         break;
     case 3:
-        usedClockType->show(FrontWord::hour_3);
+        usedClockType->showTagged(FrontWord::hour_3);
         break;
     case 4:
-        usedClockType->show(FrontWord::hour_4);
+        usedClockType->showTagged(FrontWord::hour_4);
         break;
     case 5:
-        usedClockType->show(FrontWord::hour_5);
+        usedClockType->showTagged(FrontWord::hour_5);
         break;
     case 6:
-        usedClockType->show(FrontWord::hour_6);
+        usedClockType->showTagged(FrontWord::hour_6);
         break;
     case 7:
-        usedClockType->show(FrontWord::hour_7);
+        usedClockType->showTagged(FrontWord::hour_7);
         break;
     case 8:
-        usedClockType->show(FrontWord::hour_8);
+        usedClockType->showTagged(FrontWord::hour_8);
         break;
     case 9:
-        usedClockType->show(FrontWord::hour_9);
+        usedClockType->showTagged(FrontWord::hour_9);
         break;
     case 10:
-        usedClockType->show(FrontWord::hour_10);
+        usedClockType->showTagged(FrontWord::hour_10);
         break;
     case 11:
-        usedClockType->show(FrontWord::hour_11);
+        usedClockType->showTagged(FrontWord::hour_11);
         break;
     case 12:
-        usedClockType->show(FrontWord::hour_12);
+        usedClockType->showTagged(FrontWord::hour_12);
         break;
     case 13:
-        usedClockType->show(FrontWord::hour_13);
+        usedClockType->showTagged(FrontWord::hour_13);
         break;
     case 14:
-        usedClockType->show(FrontWord::hour_14);
+        usedClockType->showTagged(FrontWord::hour_14);
         break;
     case 15:
-        usedClockType->show(FrontWord::hour_15);
+        usedClockType->showTagged(FrontWord::hour_15);
         break;
     case 16:
-        usedClockType->show(FrontWord::hour_16);
+        usedClockType->showTagged(FrontWord::hour_16);
         break;
     case 17:
-        usedClockType->show(FrontWord::hour_17);
+        usedClockType->showTagged(FrontWord::hour_17);
         break;
     case 18:
-        usedClockType->show(FrontWord::hour_18);
+        usedClockType->showTagged(FrontWord::hour_18);
         break;
     case 19:
-        usedClockType->show(FrontWord::hour_19);
+        usedClockType->showTagged(FrontWord::hour_19);
         break;
     case 20:
-        usedClockType->show(FrontWord::hour_20);
+        usedClockType->showTagged(FrontWord::hour_20);
         break;
     case 21:
-        usedClockType->show(FrontWord::hour_21);
+        usedClockType->showTagged(FrontWord::hour_21);
         break;
     case 22:
-        usedClockType->show(FrontWord::hour_22);
+        usedClockType->showTagged(FrontWord::hour_22);
         break;
     case 23:
-        usedClockType->show(FrontWord::hour_23);
+        usedClockType->showTagged(FrontWord::hour_23);
         break;
 
     default:
@@ -1487,18 +1487,18 @@ void ClockWork::setDaytimeWords(uint8_t hour) {
     hour %= 24;
 
     if (hour == 0) {
-        usedClockType->show(FrontWord::mitternachts);
+        usedClockType->showTagged(FrontWord::mitternachts);
     } else if (hour < 5) {
-        usedClockType->show(FrontWord::day_night);
+        usedClockType->showTagged(FrontWord::day_night);
     } else if (hour < 10) {
-        usedClockType->show(FrontWord::day_morning);
-        usedClockType->show(FrontWord::day_early);
+        usedClockType->showTagged(FrontWord::day_morning);
+        usedClockType->showTagged(FrontWord::day_early);
     } else if (hour < 12) {
-        usedClockType->show(FrontWord::day_morning);
+        usedClockType->showTagged(FrontWord::day_morning);
     } else if (hour < 14) {
-        usedClockType->show(FrontWord::day_noon);
+        usedClockType->showTagged(FrontWord::day_noon);
     } else if (hour >= 18) {
-        usedClockType->show(FrontWord::day_evening);
+        usedClockType->showTagged(FrontWord::day_evening);
     }
 }
 
@@ -1509,29 +1509,31 @@ void ClockWork::DetermineWhichItIsToShow(uint8_t hour, uint8_t min) {
     if (G.clockTypeDef == Ru10x11) {
         switch (hour) {
         case 1:
-            usedClockType->show(FrontWord::es_ist__singular__);
+            usedClockType->showTagged(FrontWord::es_ist__singular__);
             break;
         case 2:
         case 3:
         case 4:
-            usedClockType->show(FrontWord::es_ist___plural___);
+            usedClockType->showTagged(FrontWord::es_ist___plural___);
             break;
         default:
-            usedClockType->show(FrontWord::es_ist);
+            usedClockType->showTagged(FrontWord::es_ist);
             break;
         }
     } else if (G.clockTypeDef == Es10x11 && hour == 1 && min < 35) {
-        usedClockType->show(FrontWord::es_ist___plural___);
+        usedClockType->showTagged(FrontWord::es_ist___plural___);
     } else if (G.clockTypeDef == Es10x11 && hour == 0 && min > 34) {
-        usedClockType->show(FrontWord::es_ist___plural___);
+        usedClockType->showTagged(FrontWord::es_ist___plural___);
     } else {
-        usedClockType->show(FrontWord::es_ist);
+        usedClockType->showTagged(FrontWord::es_ist);
     }
 }
 
 //------------------------------------------------------------------------------
 
 void ClockWork::calcClockface() {
+    if (wordPalette.mode == 2)
+        memset(wordTags, 0, sizeof(wordTags));
     led.resetFrontMatrixBuffer();
 
     if (_hour == 23 && _minute == 59 && _second >= 50) {
@@ -1642,9 +1644,10 @@ void ClockWork::loop(struct tm &tm) {
     }
 
     case COMMAND_REQUEST_MQTT_VALUES: {
-        DynamicJsonDocument config(512);
+        DynamicJsonDocument config(768);
         config["command"] = "mqtt";
         config["MQTT_State"] = G.mqtt.state;
+        config["status"] = mqtt.status();
         config["MQTT_Port"] = G.mqtt.port;
         config["MQTT_Server"] = G.mqtt.serverAdress;
         config["MQTT_User"] = G.mqtt.user;
@@ -1772,6 +1775,10 @@ void ClockWork::loop(struct tm &tm) {
         config["effectBri"] = G.effectBri;
         config["effectSpeed"] = G.effectSpeed;
         config["fireCooling"] = fireSettings.cooling;
+        config["paletteMode"] = wordPalette.mode;
+        config["secondaryHue"] = wordPalette.hue;
+        config["secondarySat"] = wordPalette.saturation;
+        config["secondaryGain"] = wordPalette.gain;
         config["fireSparking"] = fireSettings.sparking;
         config["colortype"] = G.Colortype;
         config["hasSpecialWordHappyBirthday"] =
@@ -1884,11 +1891,8 @@ void ClockWork::loop(struct tm &tm) {
     }
 
     case COMMAND_SET_MQTT: {
-        if (G.mqtt.state && G.progInit) {
-            mqtt.init();
-            G.progInit = false;
-        }
-        delay(100);
+        mqtt.init();
+        G.progInit = false;
 
         eeprom::write();
         break;

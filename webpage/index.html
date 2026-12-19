@@ -169,11 +169,24 @@
                 </header>
 
                 <div class="box box-color">
+                    <div class="pure-form palette-control">
+                            <label for="colorize-mode" data-i18next="functions.color.mode.label"></label>
+                            <select id="colorize-mode" size="1">
+                                <option value="0" data-i18next="functions.color.mode.monochrome"></option>
+                                <option value="1" data-i18next="functions.color.mode.polychrome"></option>
+                                <option value="2" data-i18next="functions.color.mode.word_random"></option>
+                            </select>
+                    </div>
                     <form name="prog" class="mode-color-form" id="mode-color-form">
                             <label for="colorwheel-foreground" class="radio-select">
                                 <input id="colorwheel-foreground" type="radio" name="colorwheel" value="color" checked>
                                 <img src="./icons/mode-wordclock.svg" class="icon" alt="icon" aria-hidden="true">
                                 <span data-i18next="functions.color.foreground"></span>
+                            </label>
+                            <label id="secondary-target" for="colorwheel-secondary" class="radio-select" hidden>
+                                <input id="colorwheel-secondary" type="radio" name="colorwheel" value="secondary">
+                                <span class="palette-dot" aria-hidden="true"></span>
+                                <span data-i18next="functions.color.secondary"></span>
                             </label>
                             <label for="colorwheel-background" class="radio-select">
                                 <input id="colorwheel-background" type="radio" name="colorwheel" value="color">
@@ -1016,6 +1029,10 @@
 
                 <div class="box">
                     <h2 data-i18next="smart-home.mqtt.h2"></h2>
+                    <div class="mqtt-status" id="mqtt-status" role="status" data-status="not-configured">
+                        <span data-i18next="smart-home.mqtt.status"></span>
+                        <strong id="mqtt-status-text" data-i18next="smart-home.mqtt.status-not-configured"></strong>
+                    </div>
 
                     <p data-i18next="smart-home.mqtt.text"></p>
 

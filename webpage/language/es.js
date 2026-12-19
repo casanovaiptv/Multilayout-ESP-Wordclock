@@ -33,6 +33,13 @@ let TRANSLATION_ES = {
 	"functions": {
 		"h1": "Características",
 		"color": {
+			"secondary": "Color secundario",
+			"mode": {
+				"label": "Modo de color",
+				"monochrome": "Monocromo",
+				"polychrome": "Policromo",
+				"word_random": "Aleatorio por palabra"
+			},
 			"foreground": "Primer",
 			"background": "Fondo",
 			"frame": "Marco"
@@ -328,6 +335,16 @@ let TRANSLATION_ES = {
 	"smart-home": {
 		"h1": "Smart Home",
 		"mqtt": {
+			"status": "Estado",
+			"status-not-configured": "No configurado",
+			"status-connected": "Conectado",
+			"status-disconnected": "No conectado",
+			"status-server-not-found": "Servidor no encontrado",
+			"status-unreachable": "Servidor no accesible",
+			"status-bad-credentials": "Rechazado: credenciales incorrectas",
+			"status-unauthorized": "Rechazado: sin autorización",
+			"status-bad-client-id": "Rechazado: ID de cliente no válido",
+			"status-refused": "Rechazado por el servidor",
 			"h2": "MQTT",
 			"text": "El software Word Clock ofrece la posibilidad de control a través de la interfaz MQTT. Puede integrar el reloj en la configuración de su asistente doméstico existente para poder controlar funciones rudimentarias.",
 			"activate": "Habilitar MQTT",

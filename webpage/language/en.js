@@ -84,6 +84,13 @@ let TRANSLATION_EN_US = {
 	"functions": {
 		"h1": "Functions",
 		"color": {
+			"secondary": "Secondary color",
+			"mode": {
+				"label": "Color mode",
+				"monochrome": "Monochrome",
+				"polychrome": "Polychrome",
+				"word_random": "Random per word"
+			},
 			"foreground": "Foreground",
 			"background": "Background",
 			"frame": "Frame"
@@ -408,6 +415,16 @@ let TRANSLATION_EN_US = {
 	"smart-home": {
 		"h1": "Smart Home",
 		"mqtt": {
+			"status": "Status",
+			"status-not-configured": "Not configured",
+			"status-connected": "Connected",
+			"status-disconnected": "Not connected",
+			"status-server-not-found": "Server not found",
+			"status-unreachable": "Server not reachable",
+			"status-bad-credentials": "Refused: wrong credentials",
+			"status-unauthorized": "Refused: not authorised",
+			"status-bad-client-id": "Refused: invalid client ID",
+			"status-refused": "Refused by server",
 			"h2": "MQTT",
 			"text": "The software of the Word Clock can be controlled using MQTT. Here you can integrate the clock via your existing Home Assistant setup in order to be able to control rudimentary functions.",
 			"activate": "Activate MQTT",

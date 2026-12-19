@@ -151,12 +151,26 @@ Transition_t Transition::getTransitionType(bool trigger) {
 
 //------------------------------------------------------------------------------
 bool Transition::isColorization() {
-    return (transitionType != NO_TRANSITION && G.transitionColorize);
+    return !wordPalette.mode && transitionType != NO_TRANSITION &&
+           G.transitionColorize;
 }
 
 //------------------------------------------------------------------------------
 
 bool Transition::changeBrightness() {
+    if (wordPalette.mode || paletteActive) {
+        // Rebuild from the new face (also when leaving a palette). Discard
+        // stale bright frames when the clock is switched off mid-transition.
+        paletteActive = wordPalette.mode != 0;
+        analyzeColors(act, STRIPE, foreground, background);
+        foregroundMinute = foreground;
+        if (isColorization())
+            colorize(act);
+        copyMatrix(old, act);
+        copyMatrix(work, act);
+        phase = 0;
+        return true;
+    }
     RgbfColor newForeground, newBackground;
     // determine only foreground and background from LED stripe
     analyzeColors(NULL, STRIPE, newForeground, newBackground);
@@ -254,6 +268,8 @@ float Transition::pseudoRandomHue(bool init) {
 // colorize foreground
 
 void Transition::colorize(RgbfColor **dest) {
+    if (wordPalette.mode)
+        return;
     bool changeColor = true;
     HsbColor hsbColor = HsbColor(foreground);
     hsbColor.H = pseudoRandomHue();
@@ -409,6 +425,7 @@ void Transition::colorize(RgbfColor **dest) {
 //------------------------------------------------------------------------------
 
 void Transition::saveMatrix() {
+    paletteActive = wordPalette.mode != 0;
     copyMatrix(old, act);
     analyzeColors(act, STRIPE, foreground, background);
     foregroundMinute = foreground;
@@ -428,6 +445,25 @@ void Transition::saveMatrix() {
 
 void Transition::analyzeColors(RgbfColor **dest, RgbfColor **source,
                                RgbfColor &foreground, RgbfColor &background) {
+    if (wordPalette.mode && dest == act && source == STRIPE) {
+        const auto fg = led.getColorbyPositionWithAppliedBrightness(Foreground);
+        foreground = RgbfColor(RgbColor(fg));
+        foreground.setForeground(true);
+        background = RgbfColor(
+            RgbColor(led.getColorbyPositionWithAppliedBrightness(Background)));
+        const uint8_t rows = usedClockType->rowsWordMatrix();
+        const uint8_t cols = usedClockType->colsWordMatrix();
+        for (uint8_t r = 0; r < rows; ++r) {
+            for (uint8_t c = 0; c < cols; ++c) {
+                dest[r][c] = background;
+                if (usedClockType->getFrontMatrixPixel(r, c)) {
+                    dest[r][c].changeRgb(palette::at(fg, r, c, rows, cols));
+                    dest[r][c].setForeground(true);
+                }
+            }
+        }
+        return;
+    }
     RgbfColor color, color1(0), color2(0);
     uint32_t colorCounter1 = 0, colorCounter2 = 0;
     const uint8_t numLEDsPerLetter = getLedsPerLetter(G.buildTypeDef);
@@ -749,7 +785,15 @@ uint16_t Transition::transitionBalls() {
 
 //------------------------------------------------------------------------------
 
+static uint8_t effectLevel() {
+    const float fg = led.getColorbyPositionWithAppliedBrightness(Foreground).B;
+    const float bg = led.getColorbyPositionWithAppliedBrightness(Background).B;
+    const float level = fg > bg ? fg : bg;
+    return static_cast<uint8_t>(constrain(level, 0.f, 1.f) * 255.f);
+}
+
 uint16_t Transition::transitionFire() {
+    const uint8_t level = effectLevel();
     static const uint8_t blendingFrames = 20;
     static bool sparkle, mirrored = false;
     static uint32_t subPhase;
@@ -829,7 +873,7 @@ uint16_t Transition::transitionFire() {
         phase++;
     }
 
-    RgbColor overlayColor;
+    RgbColor overlayColor(0, 0, 0);
     float progress = static_cast<float>(subPhase) / blendingFrames;
     if (progress > 1.0) {
         progress = 1.0;
@@ -845,6 +889,13 @@ uint16_t Transition::transitionFire() {
     for (uint8_t col = 0; col < usedClockType->colsWordMatrix(); col++) {
         for (uint8_t row = 0; row < usedClockType->rowsWordMatrix(); row++) {
             overlay = firework->getPixel(row, col, overlayColor);
+            if (!overlay)
+                overlayColor = RgbColor(0, 0, 0);
+            if (overlay) {
+                overlayColor.R = (uint16_t(overlayColor.R) * level) / 255;
+                overlayColor.G = (uint16_t(overlayColor.G) * level) / 255;
+                overlayColor.B = (uint16_t(overlayColor.B) * level) / 255;
+            }
             if (sparkle) {
                 if (work[row][col].isOverlay()) {
                     // overlayed in previous run
@@ -853,7 +904,7 @@ uint16_t Transition::transitionFire() {
                 } else {
                     if (overlay && (random(10) == 0) && (!lastSubPhase)) {
                         old[row][col] = work[row][col]; // save color
-                        work[row][col].changeRgb(_white);
+                        work[row][col].changeRgb(RgbColor(level, level, level));
                         work[row][col].setOverlay();
                     }
                 }
@@ -986,7 +1037,7 @@ void Transition::transitionColorChange() {
 uint16_t Transition::transitionLaser() {
     static uint8_t row = 0, col = 0;
     static bool loeschPhase = true;
-    static RgbfColor strahl(255);
+    const RgbfColor strahl(effectLevel());
 
     if (phase == 1) {
         transitionDelay = calcDelay(usedClockType->rowsWordMatrix() *

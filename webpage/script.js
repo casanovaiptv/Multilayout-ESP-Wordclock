@@ -19,6 +19,8 @@ let hsb = [
 	[240, 100, 50]
 ];
 let colorPosition = 0;
+let paletteMode = 0;
+let secondary = [220, 100, 100];
 let effectBri = 2;
 let effectSpeed = 10;
 let fireCooling = 65;
@@ -82,6 +84,7 @@ const CMD = {
 	SET_HARDWARE_PINS: 107,
 	SET_TIMEZONE: 108,
 	SET_FIRE: 111,
+	SET_PALETTE: 112,
 	SPEED: 152,
 
 	// Requests
@@ -243,6 +246,19 @@ if (swatchGrid) {
 	});
 }
 
+const MQTT_STATUSES = ["not-configured", "connected", "disconnected", "server-not-found",
+	"unreachable", "bad-credentials", "unauthorized", "bad-client-id", "refused"];
+
+function setMqttStatus(status) {
+	const el = document.getElementById("mqtt-status");
+	if (!el) return;
+	const known = MQTT_STATUSES.includes(status) ? status : "not-configured";
+	el.dataset.status = known;
+	const value = document.getElementById("mqtt-status-text");
+	value.dataset.i18next = "smart-home.mqtt.status-" + known;
+	value.textContent = i18next.t(value.dataset.i18next);
+}
+
 function initWebsocket() {
 	websocket = new WebSocket(ipEsp);
 
@@ -300,8 +316,6 @@ function initWebsocket() {
 
 	websocket.onmessage = function(event) {
 
-		const modeColorForm = document.getElementById("mode-color-form");
-
 		let data = JSON.parse(event.data);
 
 		if (data.command !== "matter") {
@@ -325,7 +339,11 @@ function initWebsocket() {
 			case "hardware":
 				receiveHardware(data);
 				break;
+			case "mqtt-status":
+				setMqttStatus(data.status);
+				break;
 			case "mqtt": {
+				setMqttStatus(data.status);
 				document.getElementById("mqtt-port").value = data.MQTT_Port;
 				const mqttServer = document.getElementById("mqtt-server");
 				mqttServer.value = data.MQTT_Server;
@@ -406,10 +424,6 @@ function initWebsocket() {
 				document.getElementById("boot-show-wifi").checked = data.bootShowWifi;
 				document.getElementById("boot-show-ip").checked = data.bootShowIP;
 
-				if (modeColorForm) {
-					modeColorForm.style.gridTemplateColumns = data.hasSecondsFrame ? "1fr 1fr 1fr" : "1fr 1fr";
-				}
-
 				enableSpecific("specific-layout-0", !data.isRomanLanguage);
 				enableSpecific("specific-layout-2", data.hasDreiviertel);
 				enableSpecific("specific-layout-3", data.hasTwenty && data.clockTypeDef !== 4);
@@ -455,6 +469,9 @@ function initWebsocket() {
 				break;
 			}
 			case "set": {
+				paletteMode = data.paletteMode === undefined ? 0 : data.paletteMode;
+				secondary = [data.secondaryHue === undefined ? 220 : data.secondaryHue, data.secondarySat === undefined ? 100 : data.secondarySat, data.secondaryGain === undefined ? 100 : data.secondaryGain];
+				updatePalette();
 				hsb[0] = [data.hsb00, data.hsb01, data.hsb02];
 				hsb[1] = [data.hsb10, data.hsb11, data.hsb12];
 				if (data.hsb20 !== undefined && data.hsb21 !== undefined && data.hsb22 !== undefined) {
@@ -466,10 +483,6 @@ function initWebsocket() {
 				fireSparking = data.fireSparking;
 				hasSpecialWordHappyBirthday = data.hasSpecialWordHappyBirthday;
 				setSelectedSymbol(data.bitmapSymbol);
-
-				if (modeColorForm) {
-					modeColorForm.style.gridTemplateColumns = data.hasSecondsFrame ? "1fr 1fr 1fr" : "1fr 1fr";
-				}
 
 				command = data.prog === 0 ? CMD.MODE_WORD_CLOCK : data.prog;
 				const inputID = MODE_TO_INPUT_ID.get(data.prog);
@@ -525,7 +538,28 @@ function initWebsocket() {
 	};
 }
 
+function updatePalette() {
+	document.getElementById("colorize-mode").value = paletteMode;
+	document.getElementById("secondary-target").hidden = paletteMode !== 1;
+	document.querySelector(".palette-dot").style.backgroundColor =
+		`hsl(${secondary[0]}, ${secondary[1]}%, 50%)`;
+	if (paletteMode !== 1 && colorPosition === 3) {
+		colorPosition = 0;
+		document.getElementById("colorwheel-foreground").checked = true;
+	}
+}
+
+function sendPalette() {
+	sendCmd(CMD.SET_PALETTE, nstr(paletteMode) + secondary.map(nstr).join(""));
+}
+
 function changeColor(color) {
+	if (colorPosition === 3) {
+		secondary = [color.hue, color.saturation, color.value];
+		updatePalette();
+		sendPalette();
+		return;
+	}
 	hsb[colorPosition][0] = color.hue;
 	hsb[colorPosition][1] = color.saturation;
 	if (color.value !== 100) {
@@ -566,10 +600,11 @@ function createColorPicker() {
 }
 
 function setColors() {
+	const active = colorPosition === 3 ? secondary : hsb[colorPosition];
 	let hsbFg = {
-		h: hsb[colorPosition][0],
-		s: hsb[colorPosition][1],
-		v: hsb[colorPosition][2]
+		h: active[0],
+		s: active[1],
+		v: active[2]
 	};
 	colorPicker.setColors([hsbFg]);
 }
@@ -719,10 +754,11 @@ function sendSpeedData(save) {
 }
 
 function sendColorData(command, addData = "") {
-	sendCmd(command, nstr(colorPosition) +
-	nstr(hsb[colorPosition][0]) +
-	nstr(hsb[colorPosition][1]) +
-	nstr(hsb[colorPosition][2]) +
+	const position = colorPosition === 3 ? 0 : colorPosition;
+	sendCmd(command, nstr(position) +
+	nstr(hsb[position][0]) +
+	nstr(hsb[position][1]) +
+	nstr(hsb[position][2]) +
 	nstr(effectBri) +
 	nstr(effectSpeed));
 }
@@ -940,10 +976,19 @@ document.addEventListener("DOMContentLoaded", function() {
 	initWebsocket();
 	setColors();
 
+	document.getElementById("colorize-mode").addEventListener("change", event => {
+		paletteMode = Number(event.target.value);
+		updatePalette();
+		setColors();
+		sendPalette();
+	});
+
 	document.querySelectorAll("input[name='colorwheel']").forEach(input => {
 		input.addEventListener("change", function(event) {
 			let id = event.target.id;
-			if (id === "colorwheel-frame") {
+			if (id === "colorwheel-secondary") {
+				colorPosition = 3;
+			} else if (id === "colorwheel-frame") {
 				colorPosition = 2;
 			} else if (id === "colorwheel-background") {
 				colorPosition = 1;

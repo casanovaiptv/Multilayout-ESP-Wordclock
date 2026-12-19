@@ -14,7 +14,6 @@ private:
     static void processScrollingText(const JsonDocument &doc);
     static void processColor(const JsonDocument &doc);
     static void processBrightness(const JsonDocument &doc);
-    static bool checkIfMqttUserIsEmpty();
     static const char *getEffectName();
 
 public:
@@ -27,6 +26,10 @@ public:
     void sendDiscovery();
 
     bool isConnected();
+    const char *status();
+    void notifyStatus();
+    void finishConnect();
+    void subscribeTopics();
 };
 
 extern Mqtt *mqttInstance;

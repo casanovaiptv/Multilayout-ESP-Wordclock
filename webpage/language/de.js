@@ -84,6 +84,13 @@ let TRANSLATION_DE_DE = {
 	"functions": {
 		"h1": "Funktionen",
 		"color": {
+			"secondary": "Sekundärfarbe",
+			"mode": {
+				"label": "Farbmodus",
+				"monochrome": "Monochrom",
+				"polychrome": "Polychrom",
+				"word_random": "Wortweise zufällig"
+			},
 			"foreground": "Vordergrund",
 			"background": "Hintergrund",
 			"frame": "Rahmen"
@@ -408,6 +415,16 @@ let TRANSLATION_DE_DE = {
 	"smart-home": {
 		"h1": "Smart Home",
 		"mqtt": {
+			"status": "Status",
+			"status-not-configured": "Nicht konfiguriert",
+			"status-connected": "Verbunden",
+			"status-disconnected": "Nicht verbunden",
+			"status-server-not-found": "Server nicht gefunden",
+			"status-unreachable": "Server nicht erreichbar",
+			"status-bad-credentials": "Abgelehnt: falsche Zugangsdaten",
+			"status-unauthorized": "Abgelehnt: keine Berechtigung",
+			"status-bad-client-id": "Abgelehnt: ungültige Client-ID",
+			"status-refused": "Vom Server abgelehnt",
 			"h2": "MQTT",
 			"text": "Die Software der Wortuhr bietet die Möglichkeit der Steuerung über die MQTT-Schnittstelle. Hierbei kann man über sein bestehendes Home-Assistant-Setup die Uhr einbinden, um rudimentäre Funktionen steuern zu können.",
 			"activate": "Aktiviere MQTT",

@@ -274,6 +274,23 @@ struct FireSettings {
 };
 constexpr uint16_t fireSettingsAddress = 496;
 FireSettings fireSettings;
+// Keep the legacy GLOBAL and hardware records byte-compatible.
+constexpr uint16_t paletteAddress = 500;
+struct WordPalette {
+    uint16_t signature = 0xc501;
+    uint16_t hue = 220;
+    uint8_t saturation = 100;
+    uint8_t gain = 100;
+    uint8_t mode = 0;
+
+    bool valid() const {
+        return signature == 0xc501 && hue <= 360 && saturation <= 100 &&
+               gain <= 100 && mode <= 2;
+    }
+};
+WordPalette wordPalette;
+constexpr uint8_t wordColumns = 18;
+uint8_t wordTags[MAX_ROW_SIZE][wordColumns] = {};
 
 hardwareSettings::Settings hardware;
 uint16_t ringStart = 0;
@@ -393,6 +410,7 @@ enum CommandWords : uint8_t {
     COMMAND_SET_HARDWARE_PINS = 107,
     COMMAND_SET_TIMEZONE = 108,
     COMMAND_SET_FIRE = 111,
+    COMMAND_SET_PALETTE = 112,
 
     COMMAND_SPEED = 152,
 

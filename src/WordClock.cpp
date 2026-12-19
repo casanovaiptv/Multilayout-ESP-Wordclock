@@ -120,9 +120,10 @@ static_assert(sizeof(G) <= hardwareSettings::StorageAddress,
 static_assert(hardwareSettings::StorageAddress + sizeof(hardware) <=
                   fireSettingsAddress,
               "Hardware settings overlap fire settings");
-static_assert(fireSettingsAddress + sizeof(FireSettings) <=
-                  POWER_CYCLE_COUNT_ADDRESS,
-              "Fire settings overlap the power-cycle counter");
+static_assert(fireSettingsAddress + sizeof(FireSettings) <= paletteAddress,
+              "Fire settings overlap the word palette");
+static_assert(paletteAddress + sizeof(WordPalette) <= POWER_CYCLE_COUNT_ADDRESS,
+              "Word palette overlaps the power-cycle counter");
 
 uint16_t powerCycleCount = 0; // Variable to store power cycle count
 
@@ -446,6 +447,7 @@ void setup() {
         G.effectBri = 2;
         G.effectSpeed = 5;
         fireSettings = FireSettings{};
+        wordPalette = WordPalette{};
         G.client_nr = 0;
         G.secondVariant = SecondVariant::SECONDS_RING_ANIMATION;
         G.bitmapSymbol = BitmapSymbol::HEART;
@@ -1012,9 +1014,7 @@ void loop() {
     //------------------------------------------------
     // MQTT
     //------------------------------------------------
-    if (G.mqtt.state && WiFi.status() == WL_CONNECTED) {
-        mqtt.loop();
-    }
+    mqtt.loop();
 
     //------------------------------------------------
     // Frame

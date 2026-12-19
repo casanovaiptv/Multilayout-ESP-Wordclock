@@ -335,6 +335,49 @@ a:visited:hover {
     }
 }
 
+.palette-control, .mqtt-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+}
+
+.palette-control select {
+    max-width: 100%;
+}
+
+.palette-dot {
+    display: block;
+    margin: auto;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 1px solid var(--app-border-strong);
+}
+
+#secondary-target[hidden] {
+    display: none;
+}
+
+#mode-color-form:has(#secondary-target:not([hidden])) {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mqtt-status strong {
+    color: var(--app-warning);
+}
+
+.mqtt-status[data-status="connected"] strong {
+    color: var(--app-accent);
+}
+
+.mqtt-status[data-status="not-configured"] strong {
+    color: var(--app-text-muted);
+}
+
 .mode-color-form {
     display: inline-grid;
     gap: .5em;

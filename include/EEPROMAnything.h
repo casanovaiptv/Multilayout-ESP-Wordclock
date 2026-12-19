@@ -137,6 +137,7 @@ bool write() {
     writeAnything(0, G);
     writeAnything(hardwareSettings::StorageAddress, hardware.sealed());
     writeAnything(fireSettingsAddress, fireSettings);
+    writeAnything(paletteAddress, wordPalette);
     return EEPROM.commit();
 }
 
@@ -164,6 +165,9 @@ void read() {
     readAnything(fireSettingsAddress, fireSettings);
     if (!fireSettings.valid())
         fireSettings = FireSettings{};
+    readAnything(paletteAddress, wordPalette);
+    if (!wordPalette.valid())
+        wordPalette = WordPalette{};
 
 #if GENERAL_VERBOSE
     detail::printConfig();

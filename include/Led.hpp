@@ -409,12 +409,27 @@ void Led::setPixelForChar(uint8_t col, uint8_t row, uint8_t offsetCol,
 
 //------------------------------------------------------------------------------
 
+#include "WordPalette.h"
+
 void Led::set(WordclockChanges changed) {
     if (G.minuteVariant != MinuteVariant::Off) {
         clearMinutePixels();
     }
     setbyFrontMatrix(Foreground);
     setbyFrontMatrix(Background, false);
+    if (wordPalette.mode) {
+        if (changed == WordclockChanges::Words ||
+            changed == WordclockChanges::Layout)
+            palette::newFace();
+        const auto primary =
+            getColorbyPositionWithAppliedBrightness(Foreground);
+        const uint8_t rows = usedClockType->rowsWordMatrix();
+        const uint8_t cols = usedClockType->colsWordMatrix();
+        for (uint8_t r = 0; r < rows; ++r)
+            for (uint8_t c = 0; c < cols; ++c)
+                if (usedClockType->getFrontMatrixPixel(r, c))
+                    setPixel(r, c, palette::at(primary, r, c, rows, cols));
+    }
 
     if (G.transitionType == NO_TRANSITION) {
         if (G.minuteVariant != MinuteVariant::Off) {

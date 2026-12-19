@@ -319,119 +319,119 @@ public:
         case 1: {
             switch (wHour) {
             case 1:
-                usedClockType->show(FrontWord::w_mittag);
+                usedClockType->showTagged(FrontWord::w_mittag);
                 break;
             case 2:
-                usedClockType->show(FrontWord::w_abend);
+                usedClockType->showTagged(FrontWord::w_abend);
                 break;
             case 3:
-                usedClockType->show(FrontWord::w_nacht);
+                usedClockType->showTagged(FrontWord::w_nacht);
                 break;
             case 4: {
-                usedClockType->show(FrontWord::w_morgen);
-                usedClockType->show(FrontWord::w_frueh);
+                usedClockType->showTagged(FrontWord::w_morgen);
+                usedClockType->showTagged(FrontWord::w_frueh);
             } break;
             }
             switch (wTemp6) {
             case 30: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_dreissig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_dreissig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 25: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_und);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_und);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 20: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 15: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 10: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 5: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 1: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_null);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_null);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -1: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_null);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_null);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -5: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -10: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -15: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -20: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -25: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_und);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_und);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             }
             switch (wWeather6) {
             case 200:
-                usedClockType->show(FrontWord::w_gewitter);
+                usedClockType->showTagged(FrontWord::w_gewitter);
                 break;
             case 300:
-                usedClockType->show(FrontWord::w_regen);
+                usedClockType->showTagged(FrontWord::w_regen);
                 break;
             case 500:
-                usedClockType->show(FrontWord::w_regen);
+                usedClockType->showTagged(FrontWord::w_regen);
                 break;
             case 600:
-                usedClockType->show(FrontWord::w_schnee);
+                usedClockType->showTagged(FrontWord::w_schnee);
                 break;
             case 700:
-                usedClockType->show(FrontWord::w_warnung);
+                usedClockType->showTagged(FrontWord::w_warnung);
                 break;
             case 800:
-                usedClockType->show(FrontWord::w_klar);
+                usedClockType->showTagged(FrontWord::w_klar);
                 break;
             case 801:
-                usedClockType->show(FrontWord::w_wolken);
+                usedClockType->showTagged(FrontWord::w_wolken);
                 break;
             }
         } break;
@@ -439,120 +439,120 @@ public:
         case 2: {
             switch (wHour) {
             case 1:
-                usedClockType->show(FrontWord::w_abend);
+                usedClockType->showTagged(FrontWord::w_abend);
                 break;
             case 2:
-                usedClockType->show(FrontWord::w_nacht);
+                usedClockType->showTagged(FrontWord::w_nacht);
                 break;
             case 3: {
-                usedClockType->show(FrontWord::w_morgen);
-                usedClockType->show(FrontWord::w_frueh);
+                usedClockType->showTagged(FrontWord::w_morgen);
+                usedClockType->showTagged(FrontWord::w_frueh);
             } break;
             case 4: {
-                usedClockType->show(FrontWord::w_morgen);
-                usedClockType->show(FrontWord::w_mittag);
+                usedClockType->showTagged(FrontWord::w_morgen);
+                usedClockType->showTagged(FrontWord::w_mittag);
             } break;
             }
             switch (wTemp12) {
             case 30: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_dreissig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_dreissig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 25: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_und);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_und);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 20: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 15: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 10: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 5: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 1: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_null);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_null);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -1: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_null);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_null);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -5: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -10: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -15: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -20: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -25: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_und);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_und);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             }
             switch (wWeather12) {
             case 200:
-                usedClockType->show(FrontWord::w_gewitter);
+                usedClockType->showTagged(FrontWord::w_gewitter);
                 break;
             case 300:
-                usedClockType->show(FrontWord::w_regen);
+                usedClockType->showTagged(FrontWord::w_regen);
                 break;
             case 500:
-                usedClockType->show(FrontWord::w_regen);
+                usedClockType->showTagged(FrontWord::w_regen);
                 break;
             case 600:
-                usedClockType->show(FrontWord::w_schnee);
+                usedClockType->showTagged(FrontWord::w_schnee);
                 break;
             case 700:
-                usedClockType->show(FrontWord::w_warnung);
+                usedClockType->showTagged(FrontWord::w_warnung);
                 break;
             case 800:
-                usedClockType->show(FrontWord::w_klar);
+                usedClockType->showTagged(FrontWord::w_klar);
                 break;
             case 801:
-                usedClockType->show(FrontWord::w_wolken);
+                usedClockType->showTagged(FrontWord::w_wolken);
                 break;
             }
 
@@ -561,121 +561,121 @@ public:
         case 3: {
             switch (wHour) {
             case 1:
-                usedClockType->show(FrontWord::w_nacht);
+                usedClockType->showTagged(FrontWord::w_nacht);
                 break;
             case 2: {
-                usedClockType->show(FrontWord::w_morgen);
-                usedClockType->show(FrontWord::w_frueh);
+                usedClockType->showTagged(FrontWord::w_morgen);
+                usedClockType->showTagged(FrontWord::w_frueh);
             } break;
             case 3: {
-                usedClockType->show(FrontWord::w_morgen);
-                usedClockType->show(FrontWord::w_mittag);
+                usedClockType->showTagged(FrontWord::w_morgen);
+                usedClockType->showTagged(FrontWord::w_mittag);
             } break;
             case 4: {
-                usedClockType->show(FrontWord::w_morgen);
-                usedClockType->show(FrontWord::w_abend);
+                usedClockType->showTagged(FrontWord::w_morgen);
+                usedClockType->showTagged(FrontWord::w_abend);
             } break;
             }
             switch (wTemp18) {
             case 30: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_dreissig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_dreissig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 25: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_und);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_und);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 20: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 15: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 10: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 5: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 1: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_null);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_null);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -1: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_null);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_null);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -5: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -10: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -15: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -20: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -25: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_und);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_und);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             }
             switch (wWeather18) {
             case 200:
-                usedClockType->show(FrontWord::w_gewitter);
+                usedClockType->showTagged(FrontWord::w_gewitter);
                 break;
             case 300:
-                usedClockType->show(FrontWord::w_regen);
+                usedClockType->showTagged(FrontWord::w_regen);
                 break;
             case 500:
-                usedClockType->show(FrontWord::w_regen);
+                usedClockType->showTagged(FrontWord::w_regen);
                 break;
             case 600:
-                usedClockType->show(FrontWord::w_schnee);
+                usedClockType->showTagged(FrontWord::w_schnee);
                 break;
             case 700:
-                usedClockType->show(FrontWord::w_warnung);
+                usedClockType->showTagged(FrontWord::w_warnung);
                 break;
             case 800:
-                usedClockType->show(FrontWord::w_klar);
+                usedClockType->showTagged(FrontWord::w_klar);
                 break;
             case 801:
-                usedClockType->show(FrontWord::w_wolken);
+                usedClockType->showTagged(FrontWord::w_wolken);
                 break;
             }
 
@@ -684,122 +684,122 @@ public:
         case 4: {
             switch (wHour) {
             case 1: {
-                usedClockType->show(FrontWord::w_morgen);
-                usedClockType->show(FrontWord::w_frueh);
+                usedClockType->showTagged(FrontWord::w_morgen);
+                usedClockType->showTagged(FrontWord::w_frueh);
             } break;
             case 2: {
-                usedClockType->show(FrontWord::w_morgen);
-                usedClockType->show(FrontWord::w_mittag);
+                usedClockType->showTagged(FrontWord::w_morgen);
+                usedClockType->showTagged(FrontWord::w_mittag);
             } break;
             case 3: {
-                usedClockType->show(FrontWord::w_morgen);
-                usedClockType->show(FrontWord::w_abend);
+                usedClockType->showTagged(FrontWord::w_morgen);
+                usedClockType->showTagged(FrontWord::w_abend);
             } break;
             case 4: {
-                usedClockType->show(FrontWord::w_morgen);
-                usedClockType->show(FrontWord::w_nacht);
+                usedClockType->showTagged(FrontWord::w_morgen);
+                usedClockType->showTagged(FrontWord::w_nacht);
             } break;
             }
             switch (wTemp24) {
             case 30: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_dreissig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_dreissig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 25: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_und);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_und);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 20: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 15: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 10: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 5: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case 1: {
-                usedClockType->show(FrontWord::w_ueber);
-                usedClockType->show(FrontWord::w_null);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_ueber);
+                usedClockType->showTagged(FrontWord::w_null);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -1: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_null);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_null);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -5: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -10: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -15: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_zehn);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_zehn);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -20: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             case -25: {
-                usedClockType->show(FrontWord::w_unter);
-                usedClockType->show(FrontWord::w_minus);
-                usedClockType->show(FrontWord::w_fuenf);
-                usedClockType->show(FrontWord::w_und);
-                usedClockType->show(FrontWord::w_zwanzig);
-                usedClockType->show(FrontWord::w_grad);
+                usedClockType->showTagged(FrontWord::w_unter);
+                usedClockType->showTagged(FrontWord::w_minus);
+                usedClockType->showTagged(FrontWord::w_fuenf);
+                usedClockType->showTagged(FrontWord::w_und);
+                usedClockType->showTagged(FrontWord::w_zwanzig);
+                usedClockType->showTagged(FrontWord::w_grad);
             } break;
             }
             switch (wWeather24) {
             case 200:
-                usedClockType->show(FrontWord::w_gewitter);
+                usedClockType->showTagged(FrontWord::w_gewitter);
                 break;
             case 300:
-                usedClockType->show(FrontWord::w_regen);
+                usedClockType->showTagged(FrontWord::w_regen);
                 break;
             case 500:
-                usedClockType->show(FrontWord::w_regen);
+                usedClockType->showTagged(FrontWord::w_regen);
                 break;
             case 600:
-                usedClockType->show(FrontWord::w_schnee);
+                usedClockType->showTagged(FrontWord::w_schnee);
                 break;
             case 700:
-                usedClockType->show(FrontWord::w_warnung);
+                usedClockType->showTagged(FrontWord::w_warnung);
                 break;
             case 800:
-                usedClockType->show(FrontWord::w_klar);
+                usedClockType->showTagged(FrontWord::w_klar);
                 break;
             case 801:
-                usedClockType->show(FrontWord::w_wolken);
+                usedClockType->showTagged(FrontWord::w_wolken);
                 break;
             }
 

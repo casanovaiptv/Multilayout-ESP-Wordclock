@@ -319,6 +319,28 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
 
             //------------------------------------------------------------------------------
 
+        case COMMAND_SET_PALETTE: {
+            if (length != 15)
+                return;
+            for (size_t i = 3; i < length; ++i) {
+                if (payload[i] < '0' || payload[i] > '9')
+                    return;
+            }
+            const auto mode = split(payload, 3);
+            const auto hue = split(payload, 6);
+            const auto saturation = split(payload, 9);
+            const auto gain = split(payload, 12);
+            if (mode > 2 || hue > 360 || saturation > 100 || gain > 100)
+                return;
+            wordPalette.mode = mode;
+            wordPalette.hue = hue;
+            wordPalette.saturation = saturation;
+            wordPalette.gain = gain;
+            parametersChanged = true;
+            colorChangedByWebsite = true;
+            return;
+        }
+
         case COMMAND_SET_FIRE: {
             if (length != 12)
                 return;

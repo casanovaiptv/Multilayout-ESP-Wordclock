@@ -33,6 +33,13 @@ let TRANSLATION_NL = {
 	"functions": {
 		"h1": "Functies",
 		"color": {
+			"secondary": "Secundaire kleur",
+			"mode": {
+				"label": "Kleurmodus",
+				"monochrome": "Monochroom",
+				"polychrome": "Polychroom",
+				"word_random": "Willekeurig per woord"
+			},
 			"foreground": "Voorgrond",
 			"background": "Achtergrond",
 			"frame": "Frame"
@@ -331,6 +338,16 @@ let TRANSLATION_NL = {
 	"smart-home": {
 		"h1": "Smart Home",
 		"mqtt": {
+			"status": "Status",
+			"status-not-configured": "Niet geconfigureerd",
+			"status-connected": "Verbonden",
+			"status-disconnected": "Niet verbonden",
+			"status-server-not-found": "Server niet gevonden",
+			"status-unreachable": "Server niet bereikbaar",
+			"status-bad-credentials": "Geweigerd: onjuiste inloggegevens",
+			"status-unauthorized": "Geweigerd: geen toestemming",
+			"status-bad-client-id": "Geweigerd: ongeldige client-ID",
+			"status-refused": "Geweigerd door server",
 			"h2": "MQTT",
 			"text": "De software van de Woordklok kan worden aangestuurd met behulp van MQTT. Hier integreer je de klok via je bestaande Home Assistant setup om rudimentaire functies te kunnen aansturen.",
 			"activate": "Activeer MQTT",
