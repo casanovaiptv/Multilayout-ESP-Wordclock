@@ -332,6 +332,10 @@ let TRANSLATION_HU = {
 		}
 	},
 
+	"basic-settings": {
+		"h1": "Alapbeállítások",
+		"empty": "Még nincsenek elérhető alapbeállítások."
+	},
 	"smart-home": {
 		"h1": "Okos Otthon",
 		"mqtt": {

@@ -332,6 +332,10 @@ let TRANSLATION_IT = {
 		}
 	},
 
+	"basic-settings": {
+		"h1": "Impostazioni di base",
+		"empty": "Non sono ancora disponibili impostazioni di base."
+	},
 	"smart-home": {
 		"h1": "Smart Home",
 		"mqtt": {

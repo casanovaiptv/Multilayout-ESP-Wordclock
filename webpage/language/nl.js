@@ -335,6 +335,10 @@ let TRANSLATION_NL = {
 		}
 	},
 
+	"basic-settings": {
+		"h1": "Basisinstellingen",
+		"empty": "Er zijn nog geen basisinstellingen beschikbaar."
+	},
 	"smart-home": {
 		"h1": "Smart Home",
 		"mqtt": {
