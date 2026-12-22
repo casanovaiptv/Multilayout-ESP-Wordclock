@@ -478,6 +478,10 @@ a:visited:hover {
  * Forms / Radio
  */
 
+.pure-form legend {
+    color: var(--app-text);
+}
+
 label.pure-radio {
     padding: 5px;
     display: inline-block;
