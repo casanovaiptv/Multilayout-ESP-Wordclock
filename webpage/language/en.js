@@ -187,6 +187,8 @@ let TRANSLATION_EN_US = {
 			"h2": "Front",
 			"text": "Changes to the matrix size are only applied when the clock is restarted.",
 			"variant": "Choice of Clock Variant",
+			"preview-live": "Live",
+			"preview-unavailable": "No live data",
 			"de-10-11": "🇩🇪 10 × 11",
 			"de-10-11-alt": "🇩🇪 10 × 11 Alternative",
 			"de-10-11-alt-frame": "🇩🇪 10 × 11 Alternative Frame",

@@ -34,6 +34,18 @@ ClockType *usedClockType = nullptr;
 #include "LedStripInterface.h"
 #include "NeoPixelBusLedStripAdapter.h"
 
+void sendLivePreview(uint8_t client) {
+    if (!livePreviewFrame.pixels[0])
+        return;
+    char payload[730];
+    const int size = snprintf(
+        payload, sizeof(payload),
+        "{\"command\":\"livePreview\",\"layout\":%u,\"pixels\":\"%s\"}",
+        livePreviewFrame.layout, livePreviewFrame.pixels);
+    if (size > 0 && size < int(sizeof(payload)))
+        webSocket.sendTXT(client, payload, size);
+}
+
 WiFiClient client;
 
 //--OTA--

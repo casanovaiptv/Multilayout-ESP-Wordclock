@@ -216,6 +216,36 @@ module.exports = function(grunt) {
 	grunt.loadNpmTasks("grunt-replace");
 	grunt.loadNpmTasks("grunt-contrib-compress");
 
+	grunt.registerTask("layout-previews", function() {
+		const state = grunt.file.read("include/WordClockState.h");
+		const previews = {};
+		const headers = grunt.file.expand("include/WordClockTypes/*.hpp");
+		const layoutPattern = /X\(\w+,\s*(\d+),\s*(\w+)\)/g;
+		let layout;
+		while ((layout = layoutPattern.exec(state)) !== null) {
+			const header = headers.find(path => new RegExp("\\b" + layout[2] + "\\s*;").test(grunt.file.read(path)));
+			if (!header) grunt.fail.fatal("Missing layout definition: " + layout[2]);
+			const rows = [];
+			const rowPattern = /^\s*\*\s*(\d+)\s*\|\s*(.+)$/gm;
+			let row;
+			while ((row = rowPattern.exec(grunt.file.read(header))) !== null) {
+				const letters = row[2].trim().split(/\s+/);
+				if (Number(row[1]) !== rows.length || letters.length !== 11) {
+					grunt.fail.fatal("Invalid 10×11 preview row: " + header);
+				}
+				rows.push(letters);
+			}
+			if (rows.length !== 10) grunt.fail.fatal("Invalid preview row count: " + header);
+			previews[layout[1]] = rows.reduce((letters, current) => letters.concat(current), []);
+		}
+		const index = grunt.file.read("webpage/index.html");
+		const options = index.match(/<select name="front-layout"[\s\S]*?<\/select>/)[0];
+		const ids = options.match(/value="\d+"/g).map(option => option.match(/\d+/)[0]);
+		if (ids.some(id => !previews[id])) grunt.fail.fatal("Missing selectable layout preview");
+		grunt.file.write(grunt.config.get("settings.tempDirectory") + "/layout-previews.js",
+			"window.layoutPreviews=" + JSON.stringify(previews) + ";");
+	});
+
 	grunt.registerTask("lint", ["eslint", "stylelint", "htmllint"]);
 
 	grunt.registerTask("build", [
@@ -226,6 +256,7 @@ module.exports = function(grunt) {
 		"terser",
 		"copy:minified_js_files",
 		"copy:index",
+		"layout-previews",
 		"copy:icons",
 		"version:index",
 		"replace:pioenv",

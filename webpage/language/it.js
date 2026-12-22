@@ -113,6 +113,8 @@ let TRANSLATION_IT = {
 			"h2": "Front",
 			"text": "Le modifiche alle dimensioni dell'array hanno effetto solo quando l'orologio viene reimpostato.",
 			"variant": "Scelta della variante dell'orologio",
+			"preview-live": "In diretta",
+			"preview-unavailable": "Nessun dato in diretta",
 			"de-10-11": "🇩🇪 10 × 11",
 			"de-10-11-alt": "🇩🇪 10 × 11 Alternativ",
 			"de-10-11-alt-frame": "🇩🇪 10 × 11 Alternativer Rahmen",

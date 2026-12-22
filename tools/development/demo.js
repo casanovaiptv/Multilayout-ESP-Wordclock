@@ -25,6 +25,7 @@
     let demoSocket;
     let ledMa = 0;
     let limiting = false;
+    let livePixels = "";
     let lastWps = 0;
 
     function persist() {
@@ -59,12 +60,12 @@
         const matrix = [];
         const minute = [];
         const ring = [];
-        const phrase = state.clockTypeDef === 4 ? "ITISTENPASTTWELVE" : "ESISTZEHNNACHZWÖLF";
+        const letters = window.layoutPreviews?.[state.clockTypeDef] || Array(rows * cols).fill("·");
         for (let index = 0; index < rows * cols; index++) {
             const active = state.prog === 6 || index < 5 || (index >= cols * 2 && index < cols * 2 + 9);
             const color = preview != null ? black : wps === "success" ? [0, 51, 0]
                 : wps === "failed" ? [51, 0, 0] : wps ? [0, 0, 51] : active ? foreground : background;
-            matrix.push({ color, char: phrase[index % phrase.length] });
+            matrix.push({ color, char: letters[index] });
         }
         for (let index = 0; index < 4; index++) minute.push(index < minuteColors ? foreground : black);
         const sector = Math.floor((now.getSeconds() + now.getMilliseconds() / 1000) * ringLeds / 60);
@@ -85,6 +86,7 @@
         const gain = state.limit && total ? Math.max(0, Math.min(1, 255 * (budget - idle) / (20 * total))) : 1;
         limiting = state.limit && (gain < 1 || idle > budget);
         const scaled = color => color.map(channel => Math.floor(channel * gain));
+        livePixels = matrix.map(entry => scaled(entry.color).map(channel => channel.toString(16).padStart(2, "0")).join("")).join("");
         ledMa = idle + Math.ceil(20 * (
             matrix.reduce((result, entry) => result + sum(scaled(entry.color)) * letterLeds, 0)
             + minute.reduce((result, color) => result + sum(scaled(color)), 0)
@@ -181,6 +183,11 @@
             }
             const command = Number(raw.slice(0, 3));
             const values = (raw.slice(3).match(/.{3}/g) || []).map(Number);
+            if (command === 211) {
+                render();
+                this.reply("livePreview", { layout: state.clockTypeDef, pixels: livePixels });
+                return;
+            }
             if (command === 200) {
                 this.reply("config", Object.assign({}, state, { hasSecondsFrame: state.enabled, secondVariant: state.animation, hasTwenty: true, supportedMinuteVariants: 11 }));
                 return;

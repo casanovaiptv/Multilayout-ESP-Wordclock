@@ -16,7 +16,7 @@
  *  6  | F O U R F I V E T W O
  *  7  | E I G H T E L E V E N
  *  8  | S E V E N T W E L V E
- *  9  | T E N S E O'C L O C K
+ *  9  | T E N S E O' C L O C K
  */
 
 class En10x11_t : public ClockType {

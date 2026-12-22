@@ -187,6 +187,8 @@ let TRANSLATION_DE_DE = {
 			"h2": "Front",
 			"text": "Änderungen der Matrixgröße werden erst mit einem Neustart der Uhr übernommen.",
 			"variant": "Wahl der Uhrvariante",
+			"preview-live": "Live",
+			"preview-unavailable": "Keine Live-Daten",
 			"de-10-11": "🇩🇪 10 × 11",
 			"de-10-11-alt": "🇩🇪 10 × 11 Alternativ",
 			"de-10-11-alt-frame": "🇩🇪 10 × 11 Alternativer Rahmen",

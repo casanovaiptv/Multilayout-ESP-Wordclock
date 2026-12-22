@@ -19,6 +19,18 @@ struct HsbColor {
 #include "LedGeometry.h"
 #include "LedPower.h"
 
+struct RgbColor {
+    uint8_t R, G, B;
+    explicit RgbColor(uint8_t value) : R(value), G(value), B(value) {}
+    RgbColor(uint8_t r, uint8_t g, uint8_t b) : R(r), G(g), B(b) {}
+};
+
+struct RgbwColor {
+    uint8_t R, G, B, W;
+};
+
+#include "LivePreviewFrame.h"
+
 uint32_t clockMs = 0;
 bool pressed = false;
 bool reconnect = true;
@@ -389,11 +401,53 @@ void testWps() {
     }
 }
 
+template <typename Color> struct PreviewTestStrip {
+    std::vector<Color> colors;
+    size_t PixelCount() const { return colors.size(); }
+    Color GetPixelColor(size_t index) const { return colors.at(index); }
+};
+
+void testLivePreview() {
+    G = {};
+    G.clockTypeDef = Ger10x11;
+    G.buildTypeDef = BuildTypeDef::Normal;
+    G.layoutVariant[MeanderRows] = true;
+    const auto geometry = ledGeometry(_de10x11, 60, false);
+    PreviewTestStrip<RgbColor> rgb{
+        std::vector<RgbColor>(geometry.installed, RgbColor(0))};
+    const uint16_t index = _de10x11.getFrontMatrixIndex(1, 0);
+    rgb.colors[index] = RgbColor(3, 15, 255);
+    rgb.colors[geometry.ringStart] = RgbColor(255);
+    LivePreviewFrame frame;
+    frame.capture(rgb, &_de10x11, G.buildTypeDef, geometry.installed,
+                  G.clockTypeDef);
+    assert(strlen(frame.pixels) == 660 && frame.layout == Ger10x11);
+    for (size_t i = 0; i < 110; ++i) {
+        assert(strncmp(frame.pixels + i * 6,
+                       i == 11 ? "030fff" : "000000", 6) == 0);
+    }
+
+    G.buildTypeDef = BuildTypeDef::DoubleRes;
+    const auto doubleGeometry = ledGeometry(_de10x11, 0, false);
+    PreviewTestStrip<RgbwColor> rgbw{
+        std::vector<RgbwColor>(doubleGeometry.installed, {0, 0, 0, 0})};
+    const uint16_t first = _de10x11.getFrontMatrixIndex(0, 0) * 2;
+    rgbw.colors[first] = {250, 1, 0, 10};
+    rgbw.colors[first + 1] = {0, 0, 0, 40};
+    frame.capture(rgbw, &_de10x11, G.buildTypeDef, doubleGeometry.installed,
+                  G.clockTypeDef);
+    assert(strncmp(frame.pixels, "ff2828", 6) == 0);
+    frame.capture(rgbw, &_de10x11, G.buildTypeDef, 0, G.clockTypeDef);
+    assert(strspn(frame.pixels, "0") == 660);
+    G = {};
+}
+
 int main() {
     testMigration();
     testLayouts();
     testRingAndPower();
     testAnimations();
+    testLivePreview();
     testWps();
     puts("Legacy EEPROM, independent NVS, 20 layouts, ring bounds/directions, "
          "power frames and "
