@@ -123,10 +123,7 @@ let TRANSLATION_NL = {
 			"de-10-11-bayerisch": "🇩🇪 10 × 11 Beiers",
 			"de-10-11-schwaebisch": "🇩🇪 10 × 11 Zwabische stijl",
 
-
-
 			"en-10-11": "🇬🇧 10 × 11",
-
 
 			"nl-10-11": "🇳🇱 10 × 11",
 			"es-10-11": "🇪🇸 10 × 11",

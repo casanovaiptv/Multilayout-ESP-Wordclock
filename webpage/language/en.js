@@ -197,10 +197,7 @@ let TRANSLATION_EN_US = {
 			"de-10-11-bayerisch": "🇩🇪 10 × 11 Bavarian",
 			"de-10-11-schwaebisch": "🇩🇪 10 × 11 Swabian Style",
 
-
-
 			"en-10-11": "🇬🇧 10 × 11",
-
 
 			"nl-10-11": "🇳🇱 10 × 11",
 			"es-10-11": "🇪🇸 10 × 11",
