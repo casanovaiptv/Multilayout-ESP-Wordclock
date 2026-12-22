@@ -44,13 +44,16 @@ jobs:
         python - <<'PYTHON'
         import os
         from pathlib import Path
-        targets = {"ESP32": 1254496, "ESP32S3Matter": 2315312}
+        targets = {
+            "ESP32": (1254496, "firmware.bin"),
+            "ESP32S3Matter": (2315312, "esp32s3/firmware.bin"),
+        }
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
             print("### Net release image-size change vs. v5.3.0", file=summary)
             print("| Board | Baseline bytes | New bytes | Savings bytes |", file=summary)
             print("|---|---:|---:|---:|", file=summary)
-            for board, prior in targets.items():
-                current = (Path(".pio/build") / board / "firmware.bin").stat().st_size
+            for board, (prior, image) in targets.items():
+                current = (Path("dist/webinstaller-esp32") / image).stat().st_size
                 line = f"| {board} | {prior} | {current} | {prior-current} |"
                 print(line)
                 print(line, file=summary)
