@@ -423,8 +423,8 @@ void testLivePreview() {
                   G.clockTypeDef);
     assert(strlen(frame.pixels) == 660 && frame.layout == Ger10x11);
     for (size_t i = 0; i < 110; ++i) {
-        assert(strncmp(frame.pixels + i * 6,
-                       i == 11 ? "030fff" : "000000", 6) == 0);
+        assert(strncmp(frame.pixels + i * 6, i == 11 ? "030fff" : "000000",
+                       6) == 0);
     }
 
     G.buildTypeDef = BuildTypeDef::DoubleRes;
