@@ -281,13 +281,8 @@ function renderActiveLayout(layoutId) {
 	const select = document.getElementById("front-layout");
 	const option = Array.from(select.options).find(item => Number(item.value) === Number(layoutId));
 	const name = document.getElementById("active-layout-name");
-	if (option) {
-		name.dataset.i18next = option.dataset.i18next;
-		name.textContent = i18next.t(option.dataset.i18next);
-	} else {
-		delete name.dataset.i18next;
-		name.textContent = "";
-	}
+	// Keep full variant names in the layout selector, not on the main page.
+	name.textContent = option ? i18next.t(option.dataset.i18next).split(" ")[0] + " 11 × 10" : "";
 	if (document.getElementById("live-layout-preview").dataset.layout !== String(layoutId)) {
 		setLivePreviewStatus(false);
 	}
