@@ -1060,20 +1060,6 @@ input:checked + .slider::before {
     margin-inline: auto;
 }
 
-.section-hardware {
-    display: none;
-}
-
-.hardware-grid {
-    display: grid;
-    align-items: start;
-    min-width: 0;
-}
-
-.hardware-grid > .box {
-    min-width: 0;
-}
-
 .hardware-fields,
 .hardware-actions {
     display: flex;
@@ -1096,7 +1082,7 @@ input:checked + .slider::before {
     margin-block: 0.6rem;
 }
 
-:is(#hardware-form, #ring-form) :is(input[type="number"], select) {
+:is(#power-form, #wps-form, #ring-form) :is(input[type="number"], select) {
     box-sizing: border-box;
     min-width: 0;
     width: 100%;
@@ -1137,12 +1123,6 @@ input:checked + .slider::before {
 
 #power-estimate.limiting {
     color: var(--app-warning);
-}
-
-@media (width >= 62em) {
-    .hardware-grid {
-        grid-template-columns: 1fr 1fr;
-    }
 }
 
 #matter-settings:not([data-matter-build="ESP32S3Matter"]) {

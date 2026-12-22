@@ -107,7 +107,9 @@ void handle(uint8_t client, const uint8_t *payload, size_t length) {
     const bool applyAll = !strcmp(action, "apply");
     const bool applyRing = applyAll || !strcmp(action, "apply-ring");
     const bool applyHardware = applyAll || !strcmp(action, "apply-hardware");
-    if (applyRing || applyHardware) {
+    const bool applyPower = applyHardware || !strcmp(action, "apply-power");
+    const bool applyWps = applyHardware || !strcmp(action, "apply-wps");
+    if (applyRing || applyPower || applyWps) {
         if (calibrating()) {
             reply(client, "busy");
             return;
@@ -128,26 +130,32 @@ void handle(uint8_t client, const uint8_t *payload, size_t length) {
             settings.ringCount = command["count"];
             settings.ringOffset = command["offset"];
         }
-        if (applyHardware) {
+        if (applyPower) {
             if (!command["limit"].is<bool>() ||
                 !command["supply"].is<uint16_t>() ||
-                !command["reserve"].is<uint16_t>() ||
-                !command["wps"].is<bool>() || !command["pin"].is<uint8_t>()) {
+                !command["reserve"].is<uint16_t>()) {
                 reply(client, "invalid");
                 return;
             }
-            settings.flags &= ~(PowerEnabled | WpsEnabled);
+            settings.flags &= ~PowerEnabled;
             if (command["limit"].as<bool>())
                 settings.flags |= PowerEnabled;
-            if (command["wps"].as<bool>())
-                settings.flags |= WpsEnabled;
             settings.supplyMa = command["supply"];
             settings.reserveMa = command["reserve"];
+        }
+        if (applyWps) {
+            if (!command["wps"].is<bool>() || !command["pin"].is<uint8_t>()) {
+                reply(client, "invalid");
+                return;
+            }
+            settings.flags &= ~WpsEnabled;
+            if (command["wps"].as<bool>())
+                settings.flags |= WpsEnabled;
             settings.wpsPin = command["pin"];
         }
         if (!settings.valid()) {
             error = "invalid";
-        } else if (applyHardware && settings.has(WpsEnabled) &&
+        } else if (applyWps && settings.has(WpsEnabled) &&
                    !wpsPinAllowed(settings.wpsPin)) {
             error = "gpio";
         } else if (!applySettings(settings)) {

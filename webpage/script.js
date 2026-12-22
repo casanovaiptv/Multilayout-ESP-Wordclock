@@ -968,10 +968,13 @@ function sendHardware(action, values) {
 
 function setHardwareStatus(status) {
 	const message = status ? i18next.t(`hardware.${status}`) : "";
-	if (!hardwareAction || hardwareAction === "apply-hardware") {
-		document.getElementById("hardware-status").textContent = message;
+	if (!hardwareAction || hardwareAction === "apply-power") {
+		document.getElementById("power-status").textContent = message;
 	}
-	if (hardwareAction !== "apply-hardware") {
+	if (!hardwareAction || hardwareAction === "apply-wps") {
+		document.getElementById("wps-status").textContent = message;
+	}
+	if (hardwareAction !== "apply-power" && hardwareAction !== "apply-wps") {
 		document.getElementById("ring-status").textContent = message;
 	}
 }
@@ -980,9 +983,10 @@ function setCalibrationState(active, enabled) {
 	calibrationActive = active;
 	document.getElementById("ring-calibration").hidden = !active;
 	document.getElementById("ring-calibrate").disabled = !enabled || active;
-	document.getElementById("hardware-apply").disabled = !hardwareLoaded || active;
-	document.getElementById("ring-apply").disabled = !hardwareLoaded || active;
-	document.querySelectorAll("#hardware-form input, #ring-form input, #show-seconds").forEach(input => {
+	["power-apply", "wps-apply", "ring-apply"].forEach(id => {
+		document.getElementById(id).disabled = !hardwareLoaded || active;
+	});
+	document.querySelectorAll("#power-form input, #wps-form input, #ring-form input, #show-seconds").forEach(input => {
 		input.disabled = !hardwareLoaded || active;
 	});
 }
@@ -991,7 +995,7 @@ function receiveHardware(data) {
 	const element = id => document.getElementById(id);
 	const firstUpdate = !hardwareLoaded;
 	hardwareLoaded = true;
-	if (firstUpdate || (!data.telemetry && !data.error && hardwareAction !== "apply-hardware")) {
+	if (firstUpdate || (!data.telemetry && !data.error && hardwareAction !== "apply-power" && hardwareAction !== "apply-wps")) {
 		element("ring-enabled").checked = data.enabled;
 		element("ring-count").value = data.count;
 		element("ring-offset").value = data.offset;
@@ -999,10 +1003,12 @@ function receiveHardware(data) {
 		element("ring-reverse").checked = data.reverse;
 		element("show-seconds").value = data.animation;
 	}
-	if (firstUpdate || (!data.telemetry && !data.error && hardwareAction === "apply-hardware")) {
+	if (firstUpdate || (!data.telemetry && !data.error && hardwareAction === "apply-power")) {
 		element("power-limit").checked = data.limit;
 		element("power-supply").value = data.supply / 1000;
 		element("power-reserve").value = data.reserve / 1000;
+	}
+	if (firstUpdate || (!data.telemetry && !data.error && hardwareAction === "apply-wps")) {
 		element("wps-enabled").checked = data.wps;
 		element("wps-pin").value = data.pin;
 	}
@@ -1014,7 +1020,7 @@ function receiveHardware(data) {
 	element("power-estimate").textContent = `${i18next.t("hardware.led-status")} ${amps} A${limiting}`;
 	element("power-estimate").classList.toggle("limiting", data.limiting);
 	if (!data.telemetry) {
-		setHardwareStatus(data.error || (["apply-ring", "apply-hardware", "save"].includes(hardwareAction) ? "applied" : ""));
+		setHardwareStatus(data.error || (["apply-ring", "apply-power", "apply-wps", "save"].includes(hardwareAction) ? "applied" : ""));
 		hardwareAction = "";
 	} else if (firstUpdate) {
 		setHardwareStatus("");
@@ -1038,12 +1044,17 @@ function initHardwareForm() {
 			reverse: element("ring-reverse").checked
 		});
 	});
-	element("hardware-form").addEventListener("submit", event => {
+	element("power-form").addEventListener("submit", event => {
 		event.preventDefault();
-		sendHardware("apply-hardware", {
+		sendHardware("apply-power", {
 			limit: element("power-limit").checked,
 			supply: Math.round(element("power-supply").valueAsNumber * 1000),
-			reserve: Math.round(element("power-reserve").valueAsNumber * 1000),
+			reserve: Math.round(element("power-reserve").valueAsNumber * 1000)
+		});
+	});
+	element("wps-form").addEventListener("submit", event => {
+		event.preventDefault();
+		sendHardware("apply-wps", {
 			wps: element("wps-enabled").checked,
 			pin: element("wps-pin").valueAsNumber
 		});
@@ -1053,7 +1064,8 @@ function initHardwareForm() {
 	});
 	setCalibrationState(false, false);
 	setInterval(() => {
-		if (document.querySelector(".section-hardware").offsetWidth && !document.hidden &&
+		if ((document.querySelector(".section-settings").offsetWidth ||
+			document.querySelector(".section-basic-settings").offsetWidth) && !document.hidden &&
 			websocket && websocket.readyState === WebSocket.OPEN) {
 			sendHardware("status");
 		}
@@ -1176,10 +1188,11 @@ document.addEventListener("DOMContentLoaded", function() {
 			setActiveNavigation(navigation);
 			if (menu.classList.contains("menu-open") && moreMenu.contains(this)) moreToggle.focus();
 			setMoreOpen(false);
-			if (navigation === "hardware" && websocket && websocket.readyState === WebSocket.OPEN) {
+			if ((navigation === "settings" || navigation === "basic-settings") &&
+				websocket && websocket.readyState === WebSocket.OPEN) {
 				sendHardware("status");
 			}
-			if (calibrationActive && navigation !== "frontoptions") {
+			if (calibrationActive && navigation !== "basic-settings") {
 				sendHardware("cancel");
 			}
 
@@ -1190,10 +1203,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			if (navigation === "smart-home") {
 				sendCmd(CMD.REQ_MQTT_VALUES);
 			}
-			if (navigation === "frontoptions") {
-				sendCmd(CMD.REQ_CONFIG_VALUES);
-			}
-			if (navigation === "main" || navigation === "settings" || navigation === "frontoptions") {
+			if (navigation === "main" || navigation === "settings" || navigation === "basic-settings") {
 				sendCmd(CMD.REQ_CONFIG_VALUES);
 				sendCmd(CMD.REQ_AUTO_BRIGHT);
 				updateManualTimeInput();

@@ -461,7 +461,7 @@ void setup() {
         strcpy(G.openWeatherMap.apikey, "");
         strcpy(G.timeserver, "europe.pool.ntp.org");
         strlcpy(G.timezone, TZ_Europe_Berlin, sizeof(G.timezone));
-        strcpy(G.hostname, "ESPWordclock");
+        strcpy(G.hostname, "Wordclock");
         strcpy(G.scrollingText, "HELLO WORLD ");
 
         G.h6 = DEFAULT_BRIGHTNESS;
