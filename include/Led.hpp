@@ -609,10 +609,7 @@ void Led::showNumbers(const char d1, const char d2) {
 
 //------------------------------------------------------------------------------
 
-fontSize Led::determineFontSize() {
-
-    return smallSizeNumbers;
-}
+fontSize Led::determineFontSize() { return smallSizeNumbers; }
 
 //------------------------------------------------------------------------------
 

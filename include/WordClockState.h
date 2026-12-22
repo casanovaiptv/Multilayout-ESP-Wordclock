@@ -423,8 +423,7 @@ enum ClockTypeDef : uint8_t {
 
 inline bool isValidClockTypeDef(uint32_t type) {
     switch (type) {
-#define X(name, id, var)                                                       \
-    case id:
+#define X(name, id, var) case id:
         CLOCK_TYPES_LIST
 #undef X
         return true;

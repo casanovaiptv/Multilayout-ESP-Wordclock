@@ -206,12 +206,16 @@ void testLayouts() {
         G.clockTypeDef = hardwareSettings::canonicalLayout(id);
         ClockType *layout = nullptr;
         switch (G.clockTypeDef) {
-#define X(name, id, var) case id: layout = &var; break;
+#define X(name, id, var)                                                       \
+    case id:                                                                   \
+        layout = &var;                                                         \
+        break;
             CLOCK_TYPES_LIST
 #undef X
         }
         assert(layout);
-        assert(layout->rowsWordMatrix() == 10 && layout->colsWordMatrix() == 11);
+        assert(layout->rowsWordMatrix() == 10 &&
+               layout->colsWordMatrix() == 11);
 
         ++testedLayouts;
         const auto ring = ledGeometry(*layout, 60, false);
@@ -233,7 +237,8 @@ void testLayouts() {
            !isValidClockTypeDef(256));
     printf("Verified LED 115 across %u 10x11 layout entries.\n", testedLayouts);
 
-    for (ClockType *layout : std::initializer_list<ClockType *>{&_de10x11Alternative, &_de10x11Nero}) {
+    for (ClockType *layout : std::initializer_list<ClockType *>{
+             &_de10x11Alternative, &_de10x11Nero}) {
         const auto legacy = ledGeometry(*layout, 60, true);
         assert(legacy.ringStart == 114 && legacy.legacyMinutes);
         assert(legacy.installed == 174 && legacy.transmitted == 234);
@@ -390,6 +395,7 @@ int main() {
     testRingAndPower();
     testAnimations();
     testWps();
-    puts("Legacy EEPROM, independent NVS, 20 layouts, ring bounds/directions, power frames and "
+    puts("Legacy EEPROM, independent NVS, 20 layouts, ring bounds/directions, "
+         "power frames and "
          "mock WPS passed.");
 }
