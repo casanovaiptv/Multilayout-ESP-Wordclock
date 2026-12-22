@@ -211,6 +211,26 @@ function enableSpecific(cls, enbl) {
 	}
 }
 
+function receiveLayoutVariants(data) {
+	for (let i = 0; i < 6; i++) {
+		layVar[i] = Number(data[`layVar${i}`]) ? 1 : 0;
+		if (i < 4) document.getElementById(`layvar-${i}`).checked = Boolean(layVar[i]);
+	}
+	const wiring = document.getElementById("wiring-type");
+	// Preserve a previously stored extra-LED/non-meander combination until explicitly changed.
+	wiring.value = layVar[4] ? (layVar[5] ? "2" : "") : (layVar[5] ? "1" : "0");
+	wiring.disabled = false;
+}
+
+function sendLayoutVariants() {
+	if (document.getElementById("wiring-type").disabled) return;
+	for (let i = 0; i < 4; i++) {
+		layVar[i] = document.getElementById(`layvar-${i}`).checked ? 1 : 0;
+	}
+	sendCmd(CMD.SET_LAYOUT_VARIANT, layVar.map(nstr).join(""));
+	debugMessage(`layVar${debugMessageReconfigured}`);
+}
+
 function updateMinuteOptions(supportedMinuteVariants) {
 	const selectobject = document.getElementById("show-minutes");
 	if (!selectobject || supportedMinuteVariants === undefined) return;
@@ -281,13 +301,8 @@ function renderActiveLayout(layoutId) {
 	const select = document.getElementById("front-layout");
 	const option = Array.from(select.options).find(item => Number(item.value) === Number(layoutId));
 	const name = document.getElementById("active-layout-name");
-	if (option) {
-		name.dataset.i18next = option.dataset.i18next;
-		name.textContent = i18next.t(option.dataset.i18next);
-	} else {
-		delete name.dataset.i18next;
-		name.textContent = "";
-	}
+	// Keep full variant names in the layout selector, not on the main page.
+	name.textContent = option ? i18next.t(option.dataset.i18next).split(" ")[0] + " 11 × 10" : "";
 	if (document.getElementById("live-layout-preview").dataset.layout !== String(layoutId)) {
 		setLivePreviewStatus(false);
 	}
@@ -477,10 +492,7 @@ function initWebsocket() {
 					if (langVarEl) langVarEl.value = data[`langVar${i}`];
 				}
 
-				for (let i = 0; i < 6; i++) {
-					const layvarEl = document.getElementById(`layvar-${i}`);
-					if (layvarEl) layvarEl.checked = data[`layVar${i}`];
-				}
+				receiveLayoutVariants(data);
 
 				itIsVar = data.itIsVariant;
 				document.getElementById("it-is-variant").value = data.itIsVariant;
@@ -1610,16 +1622,16 @@ document.addEventListener("DOMContentLoaded", function() {
 		});
 	});
 
-	document.querySelectorAll("[id*='layvar']").forEach(el => {
-		el.addEventListener("change", function() {
-			let payload = "";
-			for (let i = 0; i < 6; i++) {
-				layVar[i] = document.getElementById(`layvar-${i}`).checked ? 1 : 0;
-				payload += nstr(layVar[i]);
-			}
-			sendCmd(CMD.SET_LAYOUT_VARIANT, payload);
-			debugMessage(`layVar${debugMessageReconfigured}`);
-		});
+	document.querySelectorAll("[id^='layvar-']").forEach(el => {
+		el.addEventListener("change", sendLayoutVariants);
+	});
+
+	document.getElementById("wiring-type").addEventListener("change", event => {
+		const wiring = event.target;
+		if (wiring.disabled || !["0", "1", "2"].includes(wiring.value)) return;
+		layVar[4] = wiring.value === "2" ? 1 : 0;
+		layVar[5] = wiring.value === "0" ? 0 : 1;
+		sendLayoutVariants();
 	});
 
 	document.querySelectorAll("[id*='buildtype']").forEach(el => {

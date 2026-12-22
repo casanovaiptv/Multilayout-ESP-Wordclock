@@ -183,6 +183,15 @@
                                 <option value="2" data-i18next="functions.color.mode.word_random"></option>
                             </select>
                     </div>
+                    <div class="pure-form palette-control">
+                            <label for="show-seconds" data-i18next="view.seconds.h2"></label>
+                            <select id="show-seconds" size="1">
+                                <option value="0" data-i18next="view.seconds.off"></option>
+                                <option value="1" data-i18next="view.seconds.point"></option>
+                                <option value="2" data-i18next="view.seconds.sector"></option>
+                                <option value="3" data-i18next="view.seconds.revolving-sector"></option>
+                            </select>
+                    </div>
                     <form name="prog" class="mode-color-form" id="mode-color-form">
                             <label for="colorwheel-foreground" class="radio-select">
                                 <input id="colorwheel-foreground" type="radio" name="colorwheel" value="color" checked>
@@ -634,18 +643,12 @@
                                 </label>
                             </div>
                             <div class="pure-control-group">
-                                <label for="layvar-4" data-i18next="view.front.extra-led-per-row"></label>
-                                <label class="switch">
-                                    <input type="checkbox" id="layvar-4">
-                                    <span class="slider round"></span>
-                                </label>
-                            </div>
-                            <div class="pure-control-group">
-                                <label for="layvar-5" data-i18next="view.front.meander-rows"></label>
-                                <label class="switch">
-                                    <input type="checkbox" id="layvar-5">
-                                    <span class="slider round"></span>
-                                </label>
+                                <label for="wiring-type" data-i18next="view.front.wiring-type"></label><select id="wiring-type" size="1" disabled>
+                                    <option value="0" data-i18next="view.front.wiring-z" selected></option>
+                                    <option value="1" data-i18next="view.front.wiring-s"></option>
+                                    <option value="2" data-i18next="view.front.wiring-s-no-solder"></option>
+                                    <option value="" data-i18next="view.front.wiring-custom" hidden disabled></option>
+                                </select>
                             </div>
                             <div class="pure-control-group">
                                 <label for="buildtype" data-i18next="view.front.buildtype"></label><select name="buildtype" id="buildtype" size="1">
@@ -735,14 +738,6 @@
                         <label><span data-i18next="hardware.offset"></span><input id="ring-offset" type="number" min="0" max="59" value="8" required></label>
                     </div>
                     <label class="hardware-toggle"><input id="ring-reverse" type="checkbox"> <span data-i18next="hardware.reverse"></span></label>
-                    <label class="hardware-select"><span data-i18next="hardware.animation"></span>
-                        <select id="show-seconds">
-                            <option value="0" data-i18next="view.seconds.off"></option>
-                            <option value="1" data-i18next="view.seconds.point"></option>
-                            <option value="2" data-i18next="view.seconds.sector"></option>
-                            <option value="3" data-i18next="view.seconds.revolving-sector"></option>
-                        </select>
-                    </label>
                     <p class="hardware-note" data-i18next="hardware.calibration-help"></p>
                     <button id="ring-calibrate" type="button" class="pure-button" data-hardware-action="start" data-i18next="hardware.calibrate" disabled></button>
                     <div id="ring-calibration" hidden>
