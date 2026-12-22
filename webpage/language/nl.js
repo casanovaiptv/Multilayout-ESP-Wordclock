@@ -122,29 +122,19 @@ let TRANSLATION_NL = {
 			"de-10-11-mrrioes": "🇩🇪 10 × 11 mrrioes",
 			"de-10-11-bayerisch": "🇩🇪 10 × 11 Beiers",
 			"de-10-11-schwaebisch": "🇩🇪 10 × 11 Zwabische stijl",
-			"de-11-11": "🇩🇪 11 × 11",
-			"de-11-11-schwaebisch": "🇩🇪 11 × 11 Zwabische stijl",
-			"de-11-11-v2": "🇩🇪 11 × 11 Versie 2",
-			"de-11-11-v3": "🇩🇪 11 × 11 (panbachi)",
-			"de-13-13": "🇩🇪 13 × 13",
-			"de-22-11-weather": "🇩🇪 10 × 11 Weer",
-			"de-16-8": "🇩🇪 16 × 8",
-			"de-16-18": "🇩🇪 16 × 18",
-			"de-08-08": "🇩🇪 8 × 8",
-			"de-08-08-viertel": "🇩🇪 8 × 8 Kwart uren",
+
 			"en-10-11": "🇬🇧 10 × 11",
-			"en-08-08": "🇬🇧 8 × 8",
-			"en-11-12": "🇬🇧 11 × 12",
+
 			"nl-10-11": "🇳🇱 10 × 11",
 			"es-10-11": "🇪🇸 10 × 11",
-			"es-08-08-cuarto": "🇪🇸 8 × 8 Kwart uren",
+
 			"it-10-11": "🇮🇹 10 × 11",
-			"hu-10-10": "🇭🇺 10 x 10",
+
 			"ch-10-11": "🇨🇭 10 x 11",
 			"ro-10-11": "🇷🇴 10 x 11",
 			"fr-10-11": "🇫🇷 10 x 11",
 			"se-10-11": "🇸🇪 10 × 11",
-			"bn-9-8": "🇧🇩 9 × 8",
+
 			"tr-10-11": "🇹🇷 10 × 11",
 			"ru-10-11": "🇷🇺 10 × 11",
 			"ch-10-11-v2": "🇨🇭 10 x 11 Versie 2",
@@ -232,7 +222,7 @@ let TRANSLATION_NL = {
 		},
 		"hardware-pins": {
 			"h2": "Hardware-pinnen",
-			"help": "Hier kunnen de GPIO-pin voor de LED-strip en de hardwareknoppen worden ingesteld. Let erop dat het GPIO-nummer moet worden gebruikt en niet het label dat op het board is gedrukt. Voor de ESP8266 is de RX-pin de standaard en deze wordt ook aanbevolen.",
+			"help": "Hier kunnen de GPIO-pin voor de LED-strip en de hardwareknoppen worden ingesteld. Let erop dat het GPIO-nummer moet worden gebruikt en niet het label dat op het board is gedrukt.",
 			"led-pin": "LED-strip",
 			"power-button": "Powerknop",
 			"mode-button": "Modeknop",

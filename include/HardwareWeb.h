@@ -36,6 +36,8 @@ bool persist(const hardwareSettings::Settings &settings) {
     if (eeprom::write())
         return true;
     hardware = previous;
+    if (!eeprom::storeHardware(previous))
+        Serial.println("Could not restore hardware profile in NVS");
     eeprom::writeAnything(hardwareSettings::StorageAddress, previous.sealed());
     return false;
 }

@@ -17,6 +17,8 @@
     };
     let state = structuredClone(defaults);
     try { Object.assign(state, JSON.parse(localStorage.getItem(key))); } catch { /* storage is optional */ }
+    const validLayouts = [1, 2, 4, 7, 8, 11, 12, 14, 15, 16, 17, 19, 29, 30, 31, 32, 33, 34];
+    if (!validLayouts.includes(state.clockTypeDef)) state.clockTypeDef = defaults.clockTypeDef;
     hours.forEach(hour => { if (state["h" + hour] == null) state["h" + hour] = 70; });
     let preview = null;
     let wps = "";
@@ -45,10 +47,7 @@
         const now = new Date();
         const brightnessHour = hours.find(hour => now.getHours() < hour);
         const brightness = [4, 5].includes(state.prog) ? state.effectBri : state["h" + brightnessHour];
-        const shapes = { 0: [8, 9], 3: [8, 8], 5: [11, 12], 6: [8, 8], 9: [8, 8],
-            10: [8, 8], 20: [11, 11], 21: [11, 11], 22: [11, 11], 23: [11, 11],
-            24: [13, 13], 25: [8, 16], 26: [18, 16], 27: [22, 11], 28: [10, 10] };
-        const [rows, cols] = shapes[state.clockTypeDef] || [10, 11];
+        const [rows, cols] = [10, 11];
         const variant = Number(state.buildtype);
         const letterLeds = variant >= 2 ? variant : 1;
         const ringLeds = state.enabled ? state.count : 0;
@@ -60,7 +59,7 @@
         const matrix = [];
         const minute = [];
         const ring = [];
-        const phrase = [4, 5].includes(state.clockTypeDef) ? "ITISTENPASTTWELVE" : "ESISTZEHNNACHZWÖLF";
+        const phrase = state.clockTypeDef === 4 ? "ITISTENPASTTWELVE" : "ESISTZEHNNACHZWÖLF";
         for (let index = 0; index < rows * cols; index++) {
             const active = state.prog === 6 || index < 5 || (index >= cols * 2 && index < cols * 2 + 9);
             const color = preview != null ? black : wps === "success" ? [0, 51, 0]
@@ -209,7 +208,7 @@
                     state.effectSpeed = values[5];
                 }
             } else if (command === 87) state.buildtype = values[0];
-            else if (command === 89) state.clockTypeDef = values[0];
+            else if (command === 89 && validLayouts.includes(values[0])) state.clockTypeDef = values[0];
             else if (command === 93) state.animation = values[0];
             else if (command === 94) state.minuteVariant = values[0];
             else if (command === 95) {

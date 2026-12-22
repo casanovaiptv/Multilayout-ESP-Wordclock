@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the development UI and the three PlatformIO builds for ESP Web Tools."""
+"""Package the development UI and the ESP32 PlatformIO builds for ESP Web Tools."""
 
 import argparse
 import hashlib
@@ -16,7 +16,6 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).resolve().parent
 TARGETS = {
-    "ESP8266": ("ESP8266", "esp8266", None, 0),
     "ESP32": ("ESP32", "esp32", 0, 0x1000),
     "ESP32C3": ("ESP32-C3", "esp32c3", 5, 0),
 }

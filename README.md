@@ -17,11 +17,11 @@
 
    Anschließend erreichst du das Webinterface über die IP-Adresse der Uhr in deinem Netzwerk.
 
-Der Web-Installer bietet die Firmware für den **klassischen ESP32** an. Für **ESP8266** und **ESP32-C3** gibt es eigene PlatformIO-Builds. Wenn dein Board beim Anschließen nicht angezeigt wird, probiere ein USB-Datenkabel, schließe andere serielle Programme und prüfe den passenden USB-Seriell-Treiber (oft CH340 oder CP210x).
+Der Web-Installer bietet die Firmware für den **klassischen ESP32** und **ESP32-S3 mit Matter über WLAN** an. Für ESP32-C3 gibt es einen separaten Entwicklungsbuild. Wenn dein Board beim Anschließen nicht angezeigt wird, probiere ein USB-Datenkabel, schließe andere serielle Programme und prüfe den passenden USB-Seriell-Treiber (oft CH340 oder CP210x).
 
 ## Was die Uhr kann
 
-- **Mehrere Sprachen und Frontlayouts.** Unter anderem Deutsch mit regionalen Varianten, Schweizerdeutsch, Englisch, Französisch, Italienisch, Niederländisch, Spanisch und Türkisch. Die verfügbaren Fronten findest du unter [WordClockTypes](include/WordClockTypes).
+- **10 × 11-Frontlayouts in mehreren Sprachen.** Unter anderem Deutsch mit regionalen Varianten, Schweizerdeutsch, Englisch, Französisch, Italienisch, Niederländisch, Spanisch und Türkisch. Die verfügbaren Fronten findest du unter [WordClockTypes](include/WordClockTypes).
 - **Wortuhr, Digitaluhr und Effekte.** Dazu gehören Sekundenanzeige, Lauftext, Symbole, Farbwechsel und Animationen.
 - **Bedienung am Handy oder Rechner.** Das Webinterface passt sich der Bildschirmgröße an. RGB- und RGBW-Streifen werden unterstützt. Mit einem LDR oder BH1750 lässt sich die Helligkeit automatisch ans Umgebungslicht anpassen.
 - **Smart Home.** Über MQTT und Home Assistant Discovery steuerst du Ein/Aus, Helligkeit, Farbe und Effekte.
@@ -39,6 +39,7 @@ Für den Aufbau brauchst du ein passendes ESP-Board, einen adressierbaren LED-St
 - **Mechanischer Aufbau.** Frontplatte, Diffusor, Lichtgitter und LED-Träger bilden die vier Schichten. Das Lichtgitter verhindert, dass beleuchtete Buchstaben auf die Nachbarfelder überstrahlen. LED-Abstand und Verdrahtung müssen zum Raster passen.
 - **LED-Anschluss.** Der Datenpin des ESP führt zum ersten `DIN` des Streifens. ESP und Streifen brauchen eine gemeinsame Masse. Bei schlangenförmiger Verdrahtung verbindet der Ausgang einer Zeile den Eingang der nächsten. Der [Schaltplan](pics/Schematic.png) zeigt den Grundaufbau.
 - **Standardwerte für eigene Builds.** In [`include/Config.h`](include/Config.h) findest du das Layout, die LED- und Verdrahtungseinstellungen, den Sekundenring und das Stromlimit. Beim ESP32 und ESP32-S3 ist der WPS-Taster standardmäßig auf GPIO 21 aktiviert.
+- **Hardwareprofil.** Bereits gespeicherte Einstellungen für Sekundenring, Stromlimit und WPS werden in einen separaten NVS-Datensatz migriert und bleiben bei einem Werksreset erhalten. Eine vollständige Flash-Löschung entfernt auch dieses Profil.
 - **10 × 11-Fronten mit Sekundenrahmen.** Der Sekundenring beginnt bei der **physischen LED 115**.
 
 ## Firmware selbst bauen
@@ -51,7 +52,7 @@ cd Multilayout-ESP-Wordclock
 pio run -e ESP32 -t upload
 ```
 
-Für die anderen Boards stehen `ESP8266` und `ESP32C3` in [`platformio.ini`](platformio.ini) zur Verfügung. Lass für einen reinen Build `-t upload` weg. Node.js und npm werden beim Build für die Weboberfläche benötigt.
+Für die anderen Boards stehen `ESP32S3`, `ESP32S3Matter` und `ESP32C3` in [`platformio.ini`](platformio.ini) zur Verfügung. Lass für einen reinen Build `-t upload` weg. Node.js und npm werden beim Build für die Weboberfläche benötigt.
 
 ## MQTT und Home Assistant
 

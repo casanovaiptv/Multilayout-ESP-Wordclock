@@ -308,23 +308,6 @@ void ClockWork::initLedStrip(uint8_t num) {
         return;
     }
 
-#ifdef ESP8266
-    if (num == Grbw) {
-        if (G.hardwarePins.led == LED_PIN) {
-            activeLedStrip =
-                new RgbwLedStripAdapter<Neo800KbpsMethod>(ledCount);
-        } else {
-            activeLedStrip =
-                new RgbwLedStripAdapter<NeoEsp8266BitBangWs2812xMethod>(
-                    ledCount, G.hardwarePins.led);
-        }
-    } else if (G.hardwarePins.led == LED_PIN) {
-        activeLedStrip = new RgbLedStripAdapter<Neo800KbpsMethod>(ledCount);
-    } else {
-        activeLedStrip = new RgbLedStripAdapter<NeoEsp8266BitBangWs2812xMethod>(
-            ledCount, G.hardwarePins.led);
-    }
-#else
 #if defined(ESP32)
     pinMode(G.hardwarePins.led, OUTPUT);
 #endif
@@ -341,7 +324,6 @@ void ClockWork::initLedStrip(uint8_t num) {
         activeLedStrip =
             new RgbLedStripAdapter<LedMethod>(ledCount, G.hardwarePins.led);
     }
-#endif
 }
 
 //------------------------------------------------------------------------------
@@ -1159,10 +1141,8 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
                 usedClockType->showTagged(FrontWord::halb);
                 fullHour = true;
             } else if (G.clockTypeDef == Eng10x11 ||
-                       G.clockTypeDef == Eng08x08 ||
                        G.clockTypeDef == It10x11 || G.clockTypeDef == Ro10x11 ||
-                       G.clockTypeDef == Es10x11 ||
-                       G.clockTypeDef == Es08x08Cuarto) {
+                       G.clockTypeDef == Es10x11) {
                 usedClockType->showTagged(FrontWord::halb);
                 usedClockType->showTagged(FrontWord::nach);
             } else {
@@ -1631,13 +1611,8 @@ void ClockWork::loop(struct tm &tm) {
 
     case COMMAND_RESET: {
         delay(500);
-#ifdef ESP8266
-        ESP.reset();
-        ESP.restart();
-#elif defined(ESP32)
         ESP.restart();
         esp_restart();
-#endif
         while (true) {
         }
         break;

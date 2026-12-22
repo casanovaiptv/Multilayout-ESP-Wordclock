@@ -122,27 +122,17 @@ let TRANSLATION_HU = {
 			"de-10-11-mrrioes": "🇩🇪 10 × 11 mrrioes",
 			"de-10-11-bayerisch": "🇩🇪 10 × 11 bajor",
 			"de-10-11-schwaebisch": "🇩🇪 10 × 11 sváb stílus",
-			"de-11-11": "🇩🇪 11 × 11",
-			"de-11-11-schwaebisch": "🇩🇪 11 × 11 sváb stílus",
-			"de-11-11-v2": "🇩🇪 11 × 11 verzió 2",
-			"de-11-11-v3": "🇩🇪 11 × 11 (panbachi)",
-			"de-13-13": "🇩🇪 13 × 13",
-			"de-22-11-weather": "🇩🇪 10 × 11 időjárás",
-			"de-16-8": "🇩🇪 16 × 8",
-			"de-16-18": "🇩🇪 16 × 18",
-			"de-08-08": "🇩🇪 8 × 8",
-			"de-08-08-viertel": "🇩🇪 8 × 8 Negyed órák",
+
 			"en-10-11": "🇬🇧 10 × 11",
-			"en-08-08": "🇬🇧 8 × 8",
-			"en-11-12": "🇬🇧 11 × 12",
+
 			"nl-10-11": "🇳🇱 10 × 11",
 			"es-10-11": "🇪🇸 10 × 11",
-			"es-08-08-cuarto": "🇪🇸 8 × 8 Negyed órák",
+
 			"it-10-11": "🇮🇹 10 × 11",
-			"hu-10-10": "🇭🇺 10 x 10",
+
 			"se-10-11": "🇸🇪 10 × 11",
 			"ru-10-11": "🇷🇺 10 × 11",
-			"bn-9-8": "🇧🇩 9 × 8",
+
 			"tr-10-11": "🇹🇷 10 × 11",
 			"ch-10-11-v2": "🇨🇭 10 x 11 verzió 2",
 			"invert-min-dir": "Percszámláló-irány megfordítása",
@@ -229,7 +219,7 @@ let TRANSLATION_HU = {
 		},
 		"hardware-pins": {
 			"h2": "Hardware pinek",
-			"help": "Itt állítható be a LED-szalag GPIO pinje és a hardver gombok. Fontos, hogy a GPIO számot kell használni, nem a panelre nyomtatott jelölést. ESP8266 esetén az RX pin az alapértelmezett, és ez is ajánlott.",
+			"help": "Itt állítható be a LED-szalag GPIO pinje és a hardver gombok. Fontos, hogy a GPIO számot kell használni, nem a panelre nyomtatott jelölést.",
 			"led-pin": "LED-szalag",
 			"power-button": "Bekapcsoló gomb",
 			"mode-button": "Mód gomb",

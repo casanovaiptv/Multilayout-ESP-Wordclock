@@ -24,6 +24,8 @@ def read_image(path):
 def package_board(env, family, directory, boot_offset, chip_id, flash_size):
     build = root / ".pio" / "build" / env
     firmware = read_image(build / "firmware.bin")
+    if version.encode("ascii") + b"\0" not in firmware:
+        raise SystemExit(f"{env}: firmware version does not match manifest {version}")
     firmware_name = "firmware.bin"
     if family == "ESP32-S3":
         firmware_name = f"firmware-{hashlib.sha256(firmware).hexdigest()[:16]}.bin"

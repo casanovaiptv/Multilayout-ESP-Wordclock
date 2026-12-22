@@ -37,23 +37,52 @@ struct EEPROMStub {
     bool commit() { return true; }
 } EEPROM;
 HEADER
-printf 'void disable_extra4k_at_link_time();\n' > "$test_dir/coredecls.h"
-cat > "$test_dir/user_interface.h" <<'HEADER'
+cat > "$test_dir/Preferences.h" <<'HEADER'
 #pragma once
-typedef struct station_config { uint8_t ssid[32]; } station_config;
-enum WPS_TYPE_t { WPS_TYPE_PBC = 1 };
-enum wps_cb_status { WPS_CB_ST_SUCCESS, WPS_CB_ST_FAILED, WPS_CB_ST_TIMEOUT };
-typedef void (*wps_st_cb_t)(int);
-bool wifi_station_get_config(station_config *);
-bool wifi_station_get_config_default(station_config *);
-bool wifi_station_set_config(station_config *);
-bool wifi_station_set_config_current(station_config *);
-bool wifi_station_disconnect();
-bool wifi_station_connect();
-bool wifi_wps_enable(WPS_TYPE_t);
-bool wifi_wps_disable();
-bool wifi_wps_start();
-bool wifi_set_wps_cb(wps_st_cb_t);
+#include <vector>
+#include <cstring>
+struct Preferences {
+    static std::vector<uint8_t> data;
+    static void eraseForTest() { data.clear(); }
+    bool begin(const char *, bool) { return true; }
+    void end() {}
+    size_t getBytesLength(const char *) { return data.size(); }
+    size_t getBytes(const char *, void *output, size_t count) {
+        if (count != data.size()) return 0;
+        memcpy(output, data.data(), count);
+        return count;
+    }
+    size_t putBytes(const char *, const void *input, size_t count) {
+        auto bytes = static_cast<const uint8_t *>(input);
+        data.assign(bytes, bytes + count);
+        return count;
+    }
+};
+std::vector<uint8_t> Preferences::data;
+HEADER
+cat > "$test_dir/esp_wifi.h" <<'HEADER'
+#pragma once
+using esp_err_t = int;
+constexpr esp_err_t ESP_OK = 0;
+constexpr int WIFI_IF_STA = 0;
+struct wifi_config_t { struct { uint8_t ssid[32]; } sta; };
+enum wifi_storage_t { WIFI_STORAGE_FLASH, WIFI_STORAGE_RAM };
+esp_err_t esp_wifi_get_config(int, wifi_config_t *);
+esp_err_t esp_wifi_set_config(int, wifi_config_t *);
+esp_err_t esp_wifi_set_storage(wifi_storage_t);
+esp_err_t esp_wifi_disconnect();
+esp_err_t esp_wifi_connect();
+HEADER
+cat > "$test_dir/esp_wps.h" <<'HEADER'
+#pragma once
+#include <esp_wifi.h>
+enum arduino_event_id_t { ARDUINO_EVENT_WPS_ER_SUCCESS, ARDUINO_EVENT_WPS_ER_FAILED,
+    ARDUINO_EVENT_WPS_ER_TIMEOUT, ARDUINO_EVENT_WPS_ER_PBC_OVERLAP };
+struct esp_wps_config_t {};
+#define WPS_CONFIG_INIT_DEFAULT(type) esp_wps_config_t{}
+esp_err_t esp_wifi_wps_enable(esp_wps_config_t *);
+esp_err_t esp_wifi_wps_disable();
+esp_err_t esp_wifi_wps_start(int);
 HEADER
 "${CXX:-g++}" -std=c++11 -g -fsanitize=undefined -I "$test_dir" -I include \
     tools/development/test_hardware.cpp -o "$test_dir/test"

@@ -1,13 +1,5 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
-#ifdef ESP8266
-#include <ESP8266HTTPUpdateServer.h>
-#include <ESP8266WebServer.h>
-#include <ESP8266WiFi.h>
-#include <ESP8266mDNS.h>
-#include <coredecls.h>
-#include <sntp.h>
-#elif defined(ESP32)
 #include <ESPmDNS.h>
 #ifdef TIMEGRID_MATTER
 #include <mdns.h>
@@ -17,7 +9,6 @@
 #include <WebServer.h>
 #include <WiFi.h>
 #include <esp_sntp.h>
-#endif
 
 #include "Config.h"
 #if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S3)
@@ -46,13 +37,8 @@ ClockType *usedClockType = nullptr;
 WiFiClient client;
 
 //--OTA--
-#ifdef ESP8266
-ESP8266WebServer httpServer(81);
-ESP8266HTTPUpdateServer httpUpdater;
-#elif defined(ESP32)
 WebServer httpServer(81);
 HTTPUpdateServer httpUpdater;
-#endif
 //--OTA--
 
 // Timezone from
@@ -108,11 +94,7 @@ constexpr uint8_t POWER_CYCLE_RESET_LIMIT = 5;
 constexpr uint8_t CAPTIVE_PORTAL_POWER_CYCLE_COUNT = 3;
 constexpr uint8_t FACTORY_RESET_POWER_CYCLE_COUNT = 6;
 
-#ifdef ESP8266
-constexpr uint8_t MAX_HARDWARE_PIN = 16;
-#else
 constexpr uint8_t MAX_HARDWARE_PIN = 39;
-#endif
 } // namespace
 
 static_assert(sizeof(G) <= hardwareSettings::StorageAddress,
@@ -151,11 +133,7 @@ void time_is_set() {
         const ip_addr_t *ip_addr = sntp_getserver(0);
 
         if (ip_addr != nullptr) {
-#ifdef ESP8266
-            origin = IPAddress(ip_addr->addr).toString();
-#elif defined(ESP32)
             origin = IPAddress(ip_addr->u_addr.ip4.addr).toString();
-#endif
         } else {
             origin = "SNTP";
         }
@@ -428,9 +406,17 @@ void setup() {
     //-------------------------------------
 
     if (G.sernr != SERNR) {
-        hardware = hardwareSettings::factoryDefaults();
+        // Preserve the existing hardware record across a factory reset.
+        // On a fresh flash only, initialize the original hardware defaults.
+        if (!hardware.storedValid())
+            hardware = hardwareSettings::factoryDefaults();
+        if (!eeprom::storeHardware(hardware))
+            Serial.println("Could not persist hardware profile to NVS");
         for (uint16_t i = 0; i < EEPROM_SIZE; i++) {
-            EEPROM.write(i, i);
+            // Keep the legacy backup even if writing NVS failed.
+            if (i < hardwareSettings::StorageAddress ||
+                i >= hardwareSettings::StorageAddress + sizeof(hardware))
+                EEPROM.write(i, i);
         }
         EEPROM.commit();
 
@@ -645,11 +631,7 @@ void setup() {
 #endif
         externalRTC = false;
     }
-#ifdef ESP8266
-    settimeofday_cb(time_is_set);
-#elif defined(ESP32)
     sntp_set_time_sync_notification_cb(time_is_set);
-#endif
 
     //-------------------------------------
     // Start WiFi
@@ -728,13 +710,8 @@ void setup() {
     Serial.println("ESP Wordclock");
     Serial.printf("Version         : %s\n", VERSION);
 
-#ifdef ESP8266
-    Serial.printf("Chip ID         : %08X\n", ESP.getChipId());
-    Serial.printf("CPU Speed       : %u MHz \n\n", ESP.getCpuFreqMHz());
-#elif defined(ESP32)
     Serial.printf("Chip ID         : %08X\n", (uint32_t)ESP.getEfuseMac());
     Serial.printf("CPU Speed       : %u MHz \n\n", getCpuFrequencyMhz());
-#endif
 
     Serial.printf("Flash Size : %u KByte\n", ESP.getFlashChipSize() / 1024);
     Serial.printf("Flash ide Speed : %u\n\n", ESP.getFlashChipSpeed());
@@ -983,9 +960,6 @@ void loop() {
     network.loop();
 #ifdef WC_DIAGNOSTICS
     diagnostics::poll(G.mqtt.state, G.mqtt.state && mqtt.isConnected());
-#endif
-#ifdef ESP8266
-    MDNS.update();
 #endif
     httpServer.handleClient();
 

@@ -56,8 +56,8 @@ try {
     assert.equal(await page.locator("#demo-clock").getAttribute("data-ring-leds"), "60");
     await open("frontoptions");
     assert.equal(await page.locator('#front-layout option[value="13"], #front-layout option[value="18"]').count(), 0);
-    await page.locator("#front-layout").selectOption("24");
-    assert.equal(await value("front-layout"), "24");
+    await page.locator("#front-layout").selectOption("34");
+    assert.equal(await value("front-layout"), "34");
 
     await open("main");
     await page.locator('.swatch[data-color="#66a5d7"]').click();
@@ -123,7 +123,7 @@ try {
     assert.equal(await value("wps-pin"), "4");
     await open("frontoptions");
     assert.equal(await value("ring-count"), "120");
-    assert.equal(await value("front-layout"), "24");
+    assert.equal(await value("front-layout"), "34");
 
     await page.setViewportSize({ width: 390, height: 844 });
     const more = page.locator(".menu-more-toggle");
@@ -155,7 +155,7 @@ try {
     }
 
     await page.goto(origin + "/");
-    for (const [board, name, parts] of [["esp8266", "ESP8266", 2], ["esp32", "ESP32", 5], ["esp32c3", "ESP32-C3", 5]]) {
+    for (const [board, name, parts] of [["esp32", "ESP32", 5], ["esp32c3", "ESP32-C3", 5]]) {
         await page.locator("#board").selectOption(board);
         await page.waitForFunction(expected => document.querySelectorAll("#downloads a").length === expected, parts);
         assert.ok((await page.locator("#version").textContent()).includes("-dev."));

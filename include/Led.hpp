@@ -609,13 +609,7 @@ void Led::showNumbers(const char d1, const char d2) {
 
 //------------------------------------------------------------------------------
 
-fontSize Led::determineFontSize() {
-
-    if (G.clockTypeDef == Ger16x18) {
-        return normalSizeASCII;
-    }
-    return smallSizeNumbers;
-}
+fontSize Led::determineFontSize() { return smallSizeNumbers; }
 
 //------------------------------------------------------------------------------
 
