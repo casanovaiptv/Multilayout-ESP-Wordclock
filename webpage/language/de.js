@@ -221,7 +221,7 @@ let TRANSLATION_DE_DE = {
 			"extra-led-per-row": "Extra LED pro Reihe hinzufügen",
 			"meander-rows": "Reihen in Mäander angeordnet",
 			"wiring-type": "Verkabelungstyp",
-			"wiring-z": "Z-Typ",
+			"wiring-z": "Z-Type",
 			"wiring-s": "S-Type",
 			"wiring-s-no-solder": "S-Type für Dummies (ohne Löten)",
 			"wiring-custom": "Bisherige Sonderkonfiguration",

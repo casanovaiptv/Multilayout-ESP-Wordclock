@@ -407,7 +407,7 @@
 #define MIRROR_FRONT_HORIZONTAL false
 #define EXTRA_LED_PER_ROW false
 #define FLIP_HORIZONTAL_VERTICAL false
-#define MEANDER_ROWS true
+#define MEANDER_ROWS false
 
 //--------------------------------------------------------------------------
 // Manual MQTT Settings
