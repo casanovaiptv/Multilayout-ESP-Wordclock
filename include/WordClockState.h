@@ -10,23 +10,16 @@
 // The Unique ID is a cross-reference for HTML/JavaScript
 
 #define CLOCK_TYPES_LIST                                                       \
-    /* BN (Bengali) */                                                         \
-    X(BN9x8, 0, _bn9x8)                                                        \
     /* CH (Swiss) */                                                           \
     X(Ch10x11, 1, _ch10x11)                                                    \
     X(Ch10x11V2, 2, _ch10x11v2)                                                \
     /* EN (English) */                                                         \
-    X(Eng08x08, 3, _en08x08)                                                   \
     X(Eng10x11, 4, _en10x11)                                                   \
-    X(Eng11x12, 5, _en11x12)                                                   \
     /* ES (Spanish) */                                                         \
-    X(Es08x08Cuarto, 6, _es08x08Cuarto)                                        \
     X(Es10x11, 7, _es10x11)                                                    \
     /* FR (French) */                                                          \
     X(Fr10x11, 8, _fr10x11)                                                    \
     /* DE (German) */                                                          \
-    X(Ger08x08, 9, _de08x08)                                                   \
-    X(Ger08x08Viertel, 10, _de08x08Viertel)                                    \
     X(Ger10x11, 11, _de10x11)                                                  \
     X(Ger10x11Alternative, 12, _de10x11Alternative)                            \
     X(Ger10x11AlternativeFrame, 13, _de10x11AlternativeFrame)                  \
@@ -36,16 +29,6 @@
     X(Ger10x11Nero, 17, _de10x11Nero)                                          \
     X(Ger10x11NeroFrame, 18, _de10x11NeroFrame)                                \
     X(Ger10x11schwaebisch, 19, _de10x11schwaebisch)                            \
-    X(Ger11x11, 20, _de11x11)                                                  \
-    X(Ger11x11schwaebisch, 21, _de11x11schwaebisch)                            \
-    X(Ger11x11V2, 22, _de11x11V2)                                              \
-    X(Ger11x11V3, 23, _de11x11V3)                                              \
-    X(Ger13x13, 24, _de13x13)                                                  \
-    X(Ger16x8, 25, _de16x8)                                                    \
-    X(Ger16x18, 26, _de16x18)                                                  \
-    X(Ger22x11Weather, 27, _de22x11Weather)                                    \
-    /* HU (Hungarian) */                                                       \
-    X(Hu10x10, 28, _hu10x10)                                                   \
     /* IT (Italian) */                                                         \
     X(It10x11, 29, _it10x11)                                                   \
     /* NL (Dutch) */                                                           \
@@ -438,4 +421,14 @@ enum ClockTypeDef : uint8_t {
         ClockTypeDefMax,
 };
 
-inline bool isValidClockTypeDef(uint8_t type) { return type < ClockTypeDefMax; }
+inline bool isValidClockTypeDef(uint32_t type) {
+    switch (type) {
+#define X(name, id, var)                                                       \
+    case id:
+        CLOCK_TYPES_LIST
+#undef X
+        return true;
+    default:
+        return false;
+    }
+}

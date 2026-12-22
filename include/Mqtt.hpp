@@ -421,20 +421,10 @@ static bool busy = false;
 
 static const char *connectOnce() {
     IPAddress ip;
-#ifdef ESP8266
-    int resolved =
-        WiFi.hostByName(settings.serverAdress, ip, MQTT_CONNECT_TIMEOUT_MS);
-    brokerClient.setTimeout(MQTT_CONNECT_TIMEOUT_MS);
-#else
     int resolved = WiFi.hostByName(settings.serverAdress, ip);
-#endif
     if (resolved != 1)
         return "server-not-found";
-#ifdef ESP8266
-    if (!brokerClient.connect(ip, settings.port))
-#else
     if (!brokerClient.connect(ip, settings.port, MQTT_CONNECT_TIMEOUT_MS))
-#endif
         return "unreachable";
     mqttClient.setServer(ip, settings.port);
     mqttClient.setSocketTimeout(2);

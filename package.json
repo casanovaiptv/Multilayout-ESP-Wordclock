@@ -1,7 +1,7 @@
 {
 	"name": "multilayout-esp-wordclock",
-	"version": "5.3.0",
-	"description": "For building a wordclock with an ESP modules (ESP8266, ESP32, ESP32c3) and WS2812/SK2812.",
+	"version": "5.3.1",
+	"description": "For building a wordclock with an ESP modules (ESP32, ESP32-S3, ESP32-C3) and WS2812/SK2812.",
 	"license": "BSD-3-Clause",
 	"contributors": [
 		{
@@ -63,7 +63,7 @@
 	],
 	"keywords": [
 		"Wortuhr",
-		"ESP8266",
+		"ESP32",
 		"RGB",
 		"WS2812",
 		"Wordclock",

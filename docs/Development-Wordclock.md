@@ -1,6 +1,6 @@
 # Multilayout ESP Wordclock 4.4.0-dev.2
 
-Diese Entwicklungsfirmware gehört zum Branch `dev/wordclock-ui-hardware`. Die ZIP-Datei enthält den Testinstaller, die Browser-Demo, die Flash-Dateien für alle drei Zielplattformen und die zugehörigen SHA-256-Prüfsummen.
+Diese Entwicklungsfirmware gehört zum Branch `dev/wordclock-ui-hardware`. Die ZIP-Datei enthält den Testinstaller, die Browser-Demo, die Flash-Dateien für beide Zielplattformen und die zugehörigen SHA-256-Prüfsummen.
 
 ## Firmware-Weboberfläche
 
@@ -26,13 +26,12 @@ Das ist eine rechnerische Schätzung. Reale Ströme hängen unter anderem vom LE
 
 ### WLAN per WPS
 
-Beim ESP32 und ESP32-S3 ist WPS in einer neuen Hardware-Konfiguration standardmäßig aktiviert und GPIO 21 voreingestellt. Bereits gespeicherte WPS-Einstellungen bleiben bei einem normalen Update erhalten. Beim ESP8266 und ESP32-C3 ist anfangs kein GPIO zugewiesen. Vor dem Aktivieren muss dort ein freier GPIO aus der Tabelle gewählt werden. Die Browser-Demo simuliert die Vorgabe des klassischen ESP32.
+Beim ESP32 und ESP32-S3 ist WPS in einer neuen Hardware-Konfiguration standardmäßig aktiviert und GPIO 21 voreingestellt. Bereits gespeicherte WPS-Einstellungen bleiben bei einem normalen Update erhalten. Beim ESP32-C3 ist anfangs kein GPIO zugewiesen. Vor dem Aktivieren muss dort ein freier GPIO aus der Tabelle gewählt werden. Die Browser-Demo simuliert die Vorgabe des klassischen ESP32.
 
 Verbinde einen Taster zwischen einem freien, zulässigen GPIO und GND. Der GPIO verwendet den internen Pull-up. Wähle und speichere den GPIO in der Oberfläche. Die zulässigen GPIOs der Build-Ziele sind unten aufgeführt. Zugewiesene GPIOs für LED-Daten, Taster oder I²C sind gesperrt. Wird später ein bereits zugewiesener WPS-GPIO für eine andere Hardwarefunktion belegt, deaktiviert die Firmware den WPS-Taster.
 
 | Build-Ziel | Zulässige GPIOs vor Prüfung der Belegung |
 | --- | --- |
-| ESP8266 NodeMCU v2 | 4, 5, 12–14 |
 | ESP32 Dev Module | 4, 13–14, 16–19, 21–23, 25–27, 32–33 |
 | ESP32-C3 DevKitC-02 | 1, 3–7, 10 |
 
@@ -47,7 +46,7 @@ Mit Node.js, PlatformIO und Python aus dem Repository-Verzeichnis:
 
 ```sh
 tools/development/test_hardware.sh
-pio run -e ESP8266 -e ESP32 -e ESP32C3
+pio run -e ESP32 -e ESP32C3
 python tools/development/package.py
 python -m http.server 8080 --directory dist/development
 ```
@@ -60,7 +59,6 @@ Der Workflow **Wordclock development package** baut nur für den Entwicklungsbra
 
 | Plattform | Images und Flash-Adressen |
 | --- | --- |
-| ESP8266 | `firmware.bin` bei `0x0000` |
 | ESP32 | `bootloader.bin` bei `0x1000`, `partitions.bin` bei `0x8000`, `boot_app0.bin` bei `0xE000`, `firmware.bin` bei `0x10000` |
 | ESP32-C3 | `bootloader.bin` bei `0x0000`, `partitions.bin` bei `0x8000`, `boot_app0.bin` bei `0xE000`, `firmware.bin` bei `0x10000` |
 
@@ -71,15 +69,14 @@ Der Workflow **Wordclock development package** baut nur für den Entwicklungsbra
 - C++-Hosttests mit UndefinedBehaviorSanitizer für Layout-IDs, Matrixauflösungen, Verdrahtungsoptionen, Minutenpositionen, EEPROM-Migration und Integritätsprüfung des neuen Datensatzes. Die Tests prüfen auch Doppeltbelegungen innerhalb der Matrix und die Grenzen aller Ringgrößen.
 - Ringtests für beide Laufrichtungen, Offset-Überlauf, deaktivierten Ring, Minutenwechsel sowie Punkt-, Sektor- und wechselnde Sektoranimation mit 1, 48, 60, 120 und 200 LEDs.
 - Strommodell mit wechselnden RGBW-Farbwerten, Helligkeiten und Budgets einschließlich eines Budgets unterhalb des rechnerischen Ruhestroms.
-- WPS-Zustandsautomat mit nachgebildeter ESP8266-SDK-Schnittstelle für langen Tastendruck, Erfolg, Fehler, Startfehler, Kopplungs- und Verbindungszeitüberschreitung, GPIO-Kollision und Anforderung des Captive-Portal-Fallbacks.
-- PlatformIO kompiliert und linkt die Firmware für die drei in `platformio.ini` definierten Boards. Das ESP8266-Ziel nutzt Arduino Core 3.1.2, die ESP32-Ziele Arduino Core 2.0.17. Die benötigten ESP32/C3-WPS-Funktionen sind in beiden verlinkten SDKs vorhanden.
+- WPS-Zustandsautomat mit nachgebildeter ESP32-SDK-Schnittstelle für langen Tastendruck, Erfolg, Fehler, Startfehler, Kopplungs- und Verbindungszeitüberschreitung, GPIO-Kollision und Anforderung des Captive-Portal-Fallbacks.
+- PlatformIO kompiliert und linkt die Firmware für die drei in `platformio.ini` definierten Boards. Die klassischen ESP32-Ziele nutzen Arduino Core 2.0.17. Die benötigten ESP32/C3-WPS-Funktionen sind in beiden verlinkten SDKs vorhanden.
 
 - Chromium bei 390, 768 und 1366 Pixeln Breite. Geprüft wurden Navigation, Layoutwechsel, Helligkeit und Farben, Kalibrierung mit Speichern und Abbrechen, deaktivierter Ring, Stromlimit, WPS-GPIO und simulierter Timeout sowie Laden der gespeicherten Werte nach einem Reload.
-- Der Installer wählt die passenden Dateien für alle drei Zielplattformen aus. Typkennung, Offset, Partitionsgrenzen und Versionsstring werden beim Packen geprüft. Der Browsertest prüft außerdem Fehlermeldungen für fehlende Firmware und Manifeste ohne verpflichtenden Löschdialog.
+- Der Installer wählt die passenden Dateien für beide Zielplattformen aus. Typkennung, Offset, Partitionsgrenzen und Versionsstring werden beim Packen geprüft. Der Browsertest prüft außerdem Fehlermeldungen für fehlende Firmware und Manifeste ohne verpflichtenden Löschdialog.
 
 | Ziel | RAM laut PlatformIO | Flash laut PlatformIO |
 | --- | ---: | ---: |
-| ESP8266 | 53.332 / 81.920 Byte (65,1 %) | 660.659 / 1.044.464 Byte (63,3 %) |
 | ESP32 | 57.120 / 327.680 Byte (17,4 %) | 1.235.501 / 1.310.720 Byte (94,3 %) |
 | ESP32-C3 | 49.652 / 327.680 Byte (15,2 %) | 1.207.672 / 1.310.720 Byte (92,1 %) |
 
@@ -90,6 +87,6 @@ Die Firmware liefert die Oberfläche als gzip-komprimiertes HTML aus dem Flash a
 - Update einer bestehenden Installation ohne Flash-Löschung auf jedem Board, insbesondere EEPROM und WLAN-Zugangsdaten nach dem Neustart.
 - Physische Reihenfolge der Ring- und Minuten-LEDs, beide Laufrichtungen und Kalibrierung, auch mit externen Minuten-LEDs und erhöhten Matrixauflösungen.
 - Stromverbrauch per Messgerät, Farbverhältnisse, Helligkeitsverlauf und Flackerfreiheit an realen RGB- und RGBW-Ketten.
-- WPS-Taster mit einem WPS-fähigen Router für alle drei Boards. Kopplung, Verbindungsfehler, Statusfarben, Reconnect, dauerhafte Zugangsdaten und echtes Captive Portal testen.
+- WPS-Taster mit einem WPS-fähigen Router für die unterstützten Boards. Kopplung, Verbindungsfehler, Statusfarben, Reconnect, dauerhafte Zugangsdaten und echtes Captive Portal testen.
 - Neuinstallation und Update per USB mit ESP Web Tools auf jedem Board. Dazu gehören Boot-ROM-Erkennung, USB-Treiber und ein Probelauf ohne Flash-Löschung.
-- Freier Laufzeit-Heap bei großen Layouts und aktiver Strombegrenzung. Der Strombegrenzer benötigt bei tatsächlicher Skalierung einen Sicherungspuffer von 3 Byte je RGB- bzw. 4 Byte je RGBW-Pixel im Ausgabepuffer.
+- Freier Laufzeit-Heap bei höheren LED-Auflösungen und aktiver Strombegrenzung. Der Strombegrenzer benötigt bei tatsächlicher Skalierung einen Sicherungspuffer von 3 Byte je RGB- bzw. 4 Byte je RGBW-Pixel im Ausgabepuffer.

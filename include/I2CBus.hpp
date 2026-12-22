@@ -8,27 +8,17 @@ namespace i2cBus {
 
 namespace {
 
-#ifdef ESP8266
-constexpr uint8_t MAX_I2C_PIN = 16;
-#else
 constexpr uint8_t MAX_I2C_PIN = 39;
-#endif
 
 bool pinIsInRange(uint8_t pin) { return pin <= MAX_I2C_PIN; }
 
 } // namespace
 
 Pins defaultPins() {
-#if defined(ESP8266)
-    return {SDA_PIN_ESP8266, SCL_PIN_ESP8266};
-#elif defined(ESP32)
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
     return {SDA_PIN_ESP32C3, SCL_PIN_ESP32C3};
 #else
     return {SDA_PIN_ESP32, SCL_PIN_ESP32};
-#endif
-#else
-    return {HARDWARE_PIN_DISABLED, HARDWARE_PIN_DISABLED};
 #endif
 }
 
@@ -54,9 +44,7 @@ bool pinsAreValid(uint8_t sdaPin, uint8_t sclPin) {
 }
 
 void begin(uint8_t sdaPin, uint8_t sclPin) {
-#ifndef ESP8266
     Wire.end();
-#endif
 
     if (!pinsAreEnabled(sdaPin, sclPin)) {
         Serial.println("I2C disabled");

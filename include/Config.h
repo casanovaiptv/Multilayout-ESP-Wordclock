@@ -11,7 +11,7 @@
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
 #define LED_PIN 4 // GPIO 3 is a strapping pin on the S3.
 #else
-#define LED_PIN 3 // Use direct pin number (ESP8266 currently unsupported)
+#define LED_PIN 3 // Use direct pin number
 #endif
 // Use GPIO 0-39, or 255 to disable an individual hardware button.
 #define POWER_BUTTON_PIN 255
@@ -50,10 +50,6 @@
 #define SDA_PIN_ESP32C3 255
 #define SCL_PIN_ESP32C3 255
 
-// ESP8266
-#define SDA_PIN_ESP8266 D2
-#define SCL_PIN_ESP8266 D1
-
 //--------------------------------------------------------------------------
 // Front panel layout
 //--------------------------------------------------------------------------
@@ -88,41 +84,6 @@
 // #define DEFAULT_LAYOUT Ger10x11Mrrioes
 // 10 rows, each 11 LED's per row + 4 LED's for minutes, with the layout
 //
-// #define DEFAULT_LAYOUT Ger11x11
-// 11 rows, each 11 LED's per row + 4 LED's for minutes
-//
-// #define DEFAULT_LAYOUT Ger11x11V2
-// 11 rows, each 11 LED's per row + 4 LED's for minutes plus twenty word
-//
-// #define DEFAULT_LAYOUT Ger11x11V3
-// 11 rows, each 11 LED's per row. Layout for panbachi/wordclock plate design
-//
-// #define DEFAULT_LAYOUT Ger11x11Frame
-// Same Layout as Ger11x11, but with additional LED's to illuminate the frame
-// from the side
-//
-// #define DEFAULT_LAYOUT Ger13x13
-// 13 rows, 13 LEDs per row
-//
-// #define DEFAULT_LAYOUT Ger22x11Weather
-// 22 rows, each 11 LED's per row, with weather forecast on overall 242 LED's
-// based on design of Github user @Eisbaeeer
-//
-// #define DEFAULT_LAYOUT Ger16x8
-// 16 rows, each 8 LED's per row, based on a 16x16 presoldered WS2812b matrix
-// and a 3D printed case
-//
-// #define DEFAULT_LAYOUT Ger16x18
-// 16 rows, each 18 LED's per row, with the layout WordClock24h of
-// mikrocontroller.net
-//
-// #define DEFAULT_LAYOUT Ger08x08
-// 8 rows, each 8 LED's per row in 5 minute steps
-//
-// #define DEFAULT_LAYOUT Ger08x08Viertel
-// 8 rows, each 8 LED's per row, only quarter hours
-//
-//
 /**********************/
 /*       Dutch        */
 /**********************/
@@ -139,11 +100,7 @@
 // 10 rows, 11 LED's per row + 4 LED's for minutes, with modified
 // layout for the English language
 //
-// #define DEFAULT_LAYOUT Eng08x08
-// 8 rows, 8 LED's per row with modified layout for the English language
 //
-// #define DEFAULT_LAYOUT Eng11x12
-// 11 rows, 12 LED's per row with modified layout for the English language
 
 /**********************/
 /*       Italian      */
@@ -161,17 +118,11 @@
 // 10 rows, 11 LED's per row + 4 LED's for minutes, with modified
 // layout for the Spanish language
 //
-// #define DEFAULT_LAYOUT  Es08x08Cuarto
-// 8 rows, each 8 LED's per row, only quarter hours
-// layout for the Spanish language
 
 /**********************/
 /*      Hungarian     */
 /**********************/
 //
-// #define DEFAULT_LAYOUT  Hu10x10
-// 10 rows, 10 LED's per row + 4 LED's for minutes, with modified
-// layout for the Hungarian language
 
 /**********************/
 /*    Swiss German    */
@@ -221,9 +172,6 @@
 /*       Bengali      */
 /**********************/
 //
-// #define DEFAULT_LAYOUT  Bn9x7
-// 8 rows, 9 LED's per row + 4 LED's for minutes, with modified
-// layout for the Bengali language
 //
 /**********************/
 /*       Turkish      */

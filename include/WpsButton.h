@@ -3,20 +3,11 @@
 #include "WordClockState.h"
 #include <atomic>
 
-#ifdef ESP8266
-#include <coredecls.h>
-extern "C" {
-#include <user_interface.h>
-}
-#elif defined(ESP32)
 #include <esp_wifi.h>
 #include <esp_wps.h>
-#endif
 
 inline bool wpsPinAllowed(uint8_t pin) {
-#if defined(ESP8266)
-    const bool usable = pin == 4 || pin == 5 || (pin >= 12 && pin <= 14);
-#elif defined(CONFIG_IDF_TARGET_ESP32C3)
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
     const bool usable =
         pin == 1 || pin == 3 || (pin >= 4 && pin <= 7) || pin == 10;
 #else
@@ -36,14 +27,7 @@ class WpsButton {
 public:
     enum class State : uint8_t { Idle, Pairing, Connecting, Success, Failed };
 
-    void begin() {
-#ifdef ESP8266
-        // The NONOS WPS implementation uses the SDK's extra 4 KB RAM.
-        disable_extra4k_at_link_time();
-#else
-        WiFi.onEvent(onEvent);
-#endif
-    }
+    void begin() { WiFi.onEvent(onEvent); }
 
     State update() {
         const uint32_t now = millis();
@@ -116,30 +100,11 @@ public:
 
 private:
     enum class Event : uint32_t { None, Paired, Error };
-#ifdef ESP8266
-    static volatile Event result;
-#else
     static std::atomic<Event> result;
-#endif
 
-    static void setResult(Event event) {
-#ifdef ESP8266
-        result = event;
-#else
-        result.store(event);
-#endif
-    }
+    static void setResult(Event event) { result.store(event); }
 
-    static Event takeResult() {
-#ifdef ESP8266
-        // SDK callbacks run between Arduino loop iterations or on yield().
-        const Event event = result;
-        result = Event::None;
-        return event;
-#else
-        return result.exchange(Event::None);
-#endif
-    }
+    static Event takeResult() { return result.exchange(Event::None); }
     State state = State::Idle;
     uint32_t since = 0;
     uint32_t pressedAt = 0;
@@ -150,40 +115,6 @@ private:
     bool previousAutoReconnect = true;
     bool havePrevious = false;
 
-#ifdef ESP8266
-    station_config previous{};
-    station_config previousStored{};
-    bool haveStored = false;
-
-    static void onEvent(int event) {
-        setResult(event == WPS_CB_ST_SUCCESS ? Event::Paired : Event::Error);
-    }
-
-    bool enablePairing() {
-        havePrevious = wifi_station_get_config(&previous) && previous.ssid[0];
-        haveStored = wifi_station_get_config_default(&previousStored);
-        wifi_station_disconnect();
-        wifi_wps_disable();
-        return wifi_wps_enable(WPS_TYPE_PBC) && wifi_set_wps_cb(onEvent) &&
-               wifi_wps_start();
-    }
-    void stopPairing() { wifi_wps_disable(); }
-    bool connectProfile() { return wifi_station_connect(); }
-    bool saveProfile() {
-        station_config current{};
-        return wifi_station_get_config(&current) &&
-               wifi_station_set_config(&current);
-    }
-    void restoreProfile() {
-        wifi_station_disconnect();
-        if (haveStored)
-            wifi_station_set_config(&previousStored);
-        if (havePrevious) {
-            wifi_station_set_config_current(&previous);
-            wifi_station_connect();
-        }
-    }
-#else
     wifi_config_t previous{};
 
     static void onEvent(arduino_event_id_t event) {
@@ -229,7 +160,6 @@ private:
             esp_wifi_connect();
         }
     }
-#endif
 
     void start(uint32_t now) {
         setResult(Event::None);
@@ -253,8 +183,4 @@ private:
     }
 };
 
-#ifdef ESP8266
-volatile WpsButton::Event WpsButton::result = WpsButton::Event::None;
-#else
 std::atomic<WpsButton::Event> WpsButton::result{WpsButton::Event::None};
-#endif

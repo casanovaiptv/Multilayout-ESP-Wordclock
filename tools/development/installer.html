@@ -31,14 +31,13 @@ label { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem }
     <header>
         <span class="version" id="version">Development</span>
         <h1>Wordclock Testinstaller</h1>
-        <p>Entwicklungsfirmware für Tests auf ESP8266, ESP32 und ESP32-C3.</p>
+        <p>Entwicklungsfirmware für Tests auf ESP32 und ESP32-C3.</p>
         <a href="./demo/index.html">Interaktive Browser-Demo öffnen</a>
     </header>
     <section class="card">
         <h2>Per USB installieren</h2>
         <label>ESP-Modell
             <select id="board">
-                <option value="esp8266">ESP8266 · NodeMCU v2</option>
                 <option value="esp32" selected>ESP32 · Dev Module</option>
                 <option value="esp32c3">ESP32-C3 · DevKitC-02</option>
             </select>
@@ -60,7 +59,6 @@ label { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem }
 </main>
 <script type="module">
 const boards = {
-    esp8266: ["ESP8266", { "firmware.bin": 0 }],
     esp32: ["ESP32", { "bootloader.bin": 0x1000, "partitions.bin": 0x8000, "boot_app0.bin": 0xE000, "firmware.bin": 0x10000 }],
     esp32c3: ["ESP32-C3", { "bootloader.bin": 0, "partitions.bin": 0x8000, "boot_app0.bin": 0xE000, "firmware.bin": 0x10000 }]
 };

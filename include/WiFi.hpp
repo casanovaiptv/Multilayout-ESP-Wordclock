@@ -1,10 +1,6 @@
 #pragma once
 
-#ifdef ESP8266
-#include <ESP8266WiFi.h>
-#elif defined(ESP32)
 #include <WiFi.h>
-#endif
 
 //---------------------------------------------------------
 // WLAN-Status
@@ -63,20 +59,6 @@ void handleWiFiEvent(const char *eventType, const IPAddress &ip) {
 
 //------------------------------------------------------------------------------
 
-#ifdef ESP8266
-void WiFiEvent(WiFiEvent_t event) {
-    switch (event) {
-    case WIFI_EVENT_STAMODE_GOT_IP:
-        handleWiFiEvent("GOT_IP", WiFi.localIP());
-        break;
-    case WIFI_EVENT_STAMODE_DISCONNECTED:
-        handleWiFiEvent("DISCONNECTED", IPAddress());
-        break;
-    default:
-        break;
-    }
-}
-#elif defined(ESP32)
 void WiFiEvent(WiFiEvent_t event, WiFiEventInfo_t info) {
     switch (event) {
     case ARDUINO_EVENT_WIFI_STA_GOT_IP:
@@ -89,4 +71,3 @@ void WiFiEvent(WiFiEvent_t event, WiFiEventInfo_t info) {
         break;
     }
 }
-#endif

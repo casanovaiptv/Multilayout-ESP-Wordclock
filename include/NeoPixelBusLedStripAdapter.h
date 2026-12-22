@@ -66,7 +66,7 @@ public:
             }
             strip.Dirty();
             strip.Show(false);
-            // RMT uses two buffers and swaps them on Show. ESP8266 DMA
+            // RMT uses two buffers and swaps them on Show. DMA
             // encodes into its transmit buffer, and bit bang is synchronous.
             memcpy(strip.Pixels(), backup.get(), size);
             strip.Dirty();

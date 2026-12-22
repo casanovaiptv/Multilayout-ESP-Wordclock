@@ -122,30 +122,23 @@ let TRANSLATION_IT = {
 			"de-10-11-mrrioes": "🇩🇪 10 × 11 mrrioes",
 			"de-10-11-bayerisch": "🇩🇪 10 × 11 bavarese",
 			"de-10-11-schwaebisch": "🇩🇪 10 × 11 Stile svevo",
-			"de-11-11": "🇩🇪 11 × 11",
-			"de-11-11-schwaebisch": "🇩🇪 11 × 11 Stile svevo",
-			"de-11-11-v2": "🇩🇪 11 × 11 Version 2",
-			"de-11-11-v3": "🇩🇪 11 × 11 (panbachi)",
-			"de-13-13": "🇩🇪 13 × 13",
-			"de-22-11-weather": "🇩🇪 10 × 11 Wetter",
-			"de-16-8": "🇩🇪 16 × 8",
-			"de-16-18": "🇩🇪 16 × 18",
-			"de-08-08": "🇩🇪 8 × 8",
-			"de-08-08-viertel": "🇩🇪 8 × 8 Quarto d'ora",
+
+
+
 			"en-10-11": "🇬🇧 10 × 11",
-			"en-08-08": "🇬🇧 8 × 8",
-			"en-11-12": "🇬🇧 11 × 12",
+
+
 			"nl-10-11": "🇳🇱 10 × 11",
 			"es-10-11": "🇪🇸 10 × 11",
-			"es-08-08-cuarto": "🇪🇸 8 × 8 Quarto d'ora",
+
 			"it-10-11": "🇮🇹 10 × 11",
-			"hu-10-10": "🇭🇺 10 x 10",
+
 			"ch-10-11": "🇨🇭 10 x 11",
 			"ro-10-11": "🇷🇴 10 x 11",
 			"fr-10-11": "🇫🇷 10 x 11",
 			"se-10-11": "🇸🇪 10 × 11",
 			"ru-10-11": "🇷🇺 10 × 11",
-			"bn-9-8": "🇧🇩 9 × 8",
+
 			"tr-10-11": "🇹🇷 10 × 11",
 			"ch-10-11-v2": "🇨🇭 10 x 11 Version 2",
 			"invert-min-dir": "Invertire la direzione del conteggio dei minuti",
@@ -229,7 +222,7 @@ let TRANSLATION_IT = {
 		},
 		"hardware-pins": {
 			"h2": "Pin hardware",
-			"help": "Qui puoi impostare il pin GPIO per la striscia LED e i pulsanti hardware. Tieni presente che deve essere usato il numero GPIO e non l'etichetta stampata sulla scheda. Per l'ESP8266 il pin RX è quello predefinito ed è anche consigliato.",
+			"help": "Qui puoi impostare il pin GPIO per la striscia LED e i pulsanti hardware. Tieni presente che deve essere usato il numero GPIO e non l'etichetta stampata sulla scheda.",
 			"led-pin": "Striscia LED",
 			"power-button": "Pulsante power",
 			"mode-button": "Pulsante mode",

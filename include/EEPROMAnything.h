@@ -1,6 +1,7 @@
 #include "SensitiveData.h"
 #include <Arduino.h>
 #include <EEPROM.h>
+#include <Preferences.h>
 #include <string.h>
 
 namespace eeprom {
@@ -133,9 +134,47 @@ template <class T> int readAnything(int ee, T &value) {
 
 //------------------------------------------------------------------------------
 
+// Hardware settings are authoritative in their own NVS namespace. The legacy
+// EEPROM record is retained as a migration and downgrade backup.
+bool readHardware(hardwareSettings::Settings &settings) {
+    Preferences prefs;
+    if (!prefs.begin("tg-hardware", true))
+        return false;
+    hardwareSettings::Settings candidate;
+    const bool ok = prefs.getBytesLength("profile") == sizeof(candidate) &&
+                    prefs.getBytes("profile", &candidate, sizeof(candidate)) ==
+                        sizeof(candidate) &&
+                    candidate.storedValid();
+    prefs.end();
+    if (ok)
+        settings = candidate;
+    return ok;
+}
+
+bool storeHardware(const hardwareSettings::Settings &settings) {
+    if (!settings.valid())
+        return false;
+    const auto record = settings.sealed();
+    hardwareSettings::Settings existing;
+    if (readHardware(existing) &&
+        memcmp(&existing, &record, sizeof(record)) == 0)
+        return true;
+    Preferences prefs;
+    if (!prefs.begin("tg-hardware", false))
+        return false;
+    const bool ok =
+        prefs.putBytes("profile", &record, sizeof(record)) == sizeof(record);
+    prefs.end();
+    return ok;
+}
+
 bool write() {
+    // Invalid legacy data must not replace a valid NVS record during startup.
+    if (hardware.valid() && !storeHardware(hardware))
+        return false;
     writeAnything(0, G);
-    writeAnything(hardwareSettings::StorageAddress, hardware.sealed());
+    if (hardware.valid())
+        writeAnything(hardwareSettings::StorageAddress, hardware.sealed());
     writeAnything(fireSettingsAddress, fireSettings);
     writeAnything(paletteAddress, wordPalette);
     return EEPROM.commit();
@@ -146,7 +185,13 @@ bool migrateSettings() {
     const bool hardwareChanged =
         !hardware.storedValid() || canonical != G.clockTypeDef;
     if (hardwareChanged) {
-        hardware = hardwareSettings::migrate(G.clockTypeDef).sealed();
+        if (!hardware.storedValid())
+            hardware = hardwareSettings::migrate(G.clockTypeDef).sealed();
+        else if (canonical != G.clockTypeDef) {
+            hardware.flags |=
+                hardwareSettings::RingEnabled | hardwareSettings::LegacyWiring;
+            hardware = hardware.sealed();
+        }
         G.clockTypeDef = canonical;
     }
 
@@ -161,7 +206,13 @@ bool migrateSettings() {
 
 void read() {
     readAnything(0, G);
-    readAnything(hardwareSettings::StorageAddress, hardware);
+    // Prefer the independent hardware record. On older installations import
+    // the checksummed EEPROM extension without altering its values.
+    if (!readHardware(hardware)) {
+        readAnything(hardwareSettings::StorageAddress, hardware);
+        if (hardware.storedValid() && !storeHardware(hardware))
+            Serial.println("Could not migrate hardware profile to NVS");
+    }
     readAnything(fireSettingsAddress, fireSettings);
     if (!fireSettings.valid())
         fireSettings = FireSettings{};
@@ -170,7 +221,8 @@ void read() {
         wordPalette = WordPalette{};
 
 #if GENERAL_VERBOSE
-    detail::printConfig();
+    if (G.sernr == SERNR)
+        detail::printConfig();
 #endif
 
     delay(100);

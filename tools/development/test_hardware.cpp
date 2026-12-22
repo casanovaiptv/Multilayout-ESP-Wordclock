@@ -9,7 +9,8 @@ struct HsbColor {
     float B = 0;
 };
 
-#define ESP8266
+#define ESP32
+#define CONFIG_IDF_TARGET_ESP32
 #include "WordClockState.h"
 
 #include "ClockTypeForTests.h"
@@ -32,7 +33,14 @@ uint32_t millis() { return clockMs; }
 int digitalRead(uint8_t) { return pressed ? LOW : 1; }
 void pinMode(uint8_t, int) {}
 
+#include <esp_wifi.h>
+#include <esp_wps.h>
+
+using WpsCallback = void (*)(arduino_event_id_t);
+WpsCallback wpsCallback = nullptr;
+
 struct FakeWiFi {
+    void onEvent(WpsCallback callback) { wpsCallback = callback; }
     bool enableSTA(bool) { return stationAvailable; }
     bool getAutoReconnect() { return reconnect; }
     void setAutoReconnect(bool enabled) { reconnect = enabled; }
@@ -47,52 +55,50 @@ struct FakeWiFiManager {
 
 #include "WpsButton.h"
 
-wps_st_cb_t wpsCallback = nullptr;
-station_config station{{'o', 'l', 'd'}};
-station_config stored = station;
-void disable_extra4k_at_link_time() {}
-bool wifi_station_get_config(station_config *value) {
+wifi_config_t station{{{'o', 'l', 'd'}}};
+wifi_config_t stored = station;
+wifi_storage_t storage = WIFI_STORAGE_FLASH;
+esp_err_t esp_wifi_get_config(int, wifi_config_t *value) {
     *value = station;
-    return true;
+    return ESP_OK;
 }
-bool wifi_station_get_config_default(station_config *value) {
-    *value = stored;
-    return true;
-}
-bool wifi_station_set_config_current(station_config *value) {
+esp_err_t esp_wifi_set_config(int, wifi_config_t *value) {
     station = *value;
-    return true;
+    if (storage == WIFI_STORAGE_FLASH) {
+        stored = *value;
+        saved = true;
+    }
+    return ESP_OK;
 }
-bool wifi_station_set_config(station_config *value) {
-    stored = *value;
-    saved = true;
-    return true;
+esp_err_t esp_wifi_set_storage(wifi_storage_t value) {
+    storage = value;
+    return ESP_OK;
 }
-bool wifi_station_disconnect() {
+esp_err_t esp_wifi_disconnect() {
     wifiStatus = 0;
     connecting = false;
-    return true;
+    return ESP_OK;
 }
-bool wifi_station_connect() {
+esp_err_t esp_wifi_connect() {
     connecting = true;
-    return true;
+    return ESP_OK;
 }
-bool wifi_wps_enable(WPS_TYPE_t) { return wpsAvailable; }
-bool wifi_wps_disable() { return true; }
-bool wifi_wps_start() { return true; }
-bool wifi_set_wps_cb(wps_st_cb_t cb) {
-    wpsCallback = cb;
-    return true;
+esp_err_t esp_wifi_wps_enable(esp_wps_config_t *) {
+    return wpsAvailable ? ESP_OK : -1;
 }
+esp_err_t esp_wifi_wps_disable() { return ESP_OK; }
+esp_err_t esp_wifi_wps_start(int) { return ESP_OK; }
 
 void testMigration() {
     const auto factory = hardwareSettings::factoryDefaults();
     assert(factory.storedValid());
     assert(factory.has(hardwareSettings::RingEnabled));
     assert(factory.has(hardwareSettings::PowerEnabled));
-    assert(!factory.has(hardwareSettings::WpsEnabled));
+    assert(factory.has(hardwareSettings::WpsEnabled));
+    assert(factory.wpsPin == 21);
     assert(factory.supplyMa == 2000 && factory.reserveMa == 300);
     for (uint8_t layout : {13, 18, 11}) {
+        Preferences::eraseForTest();
         memset(EEPROM.bytes, 0xFF, sizeof(EEPROM.bytes));
         G = {};
         G.sernr = 440;
@@ -115,7 +121,7 @@ void testMigration() {
         assert(eeprom::migrateSettings());
         assert(hardware.has(hardwareSettings::RingEnabled) == (layout != 11));
         assert(hardware.ringCount == 60 && hardware.ringOffset == 8);
-        assert(hardware.wpsPin == 255);
+        assert(hardware.wpsPin == 21);
         assert(!hardware.has(hardwareSettings::RingReverse));
         assert(eeprom::write());
         assert(memcmp(&expected, EEPROM.bytes, sizeof(G)) == 0);
@@ -134,6 +140,16 @@ void testMigration() {
         assert(!eeprom::migrateSettings());
         assert(hardware.ringCount == 48 && hardware.ringOffset == 5);
         EEPROM.bytes[hardwareSettings::StorageAddress + 6] ^= 1;
+        eeprom::read();
+        assert(hardware.storedValid());
+        assert(hardware.ringCount == 48 && hardware.ringOffset == 5);
+
+        // Model a complete EEPROM reset while leaving the NVS namespace intact.
+        memset(EEPROM.bytes, 0xFF, sizeof(EEPROM.bytes));
+        eeprom::read();
+        assert(hardware.storedValid());
+        assert(hardware.ringCount == 48 && hardware.ringOffset == 5);
+        Preferences::eraseForTest();
         eeprom::read();
         assert(!hardware.storedValid());
     }
@@ -184,11 +200,18 @@ void testLayouts() {
     G = {};
     G.minuteVariant = MinuteVariant::LED4x;
     unsigned testedLayouts = 0;
-    for (uint8_t id = 0; id < sizeof(layouts) / sizeof(*layouts); ++id) {
-        G.clockTypeDef = hardwareSettings::canonicalLayout(id);
-        ClockType *layout = layouts[G.clockTypeDef];
-        if (layout->rowsWordMatrix() != 10 || layout->colsWordMatrix() != 11)
+    for (uint8_t id = 0; id < ClockTypeDefMax; ++id) {
+        if (!isValidClockTypeDef(id))
             continue;
+        G.clockTypeDef = hardwareSettings::canonicalLayout(id);
+        ClockType *layout = nullptr;
+        switch (G.clockTypeDef) {
+#define X(name, id, var) case id: layout = &var; break;
+            CLOCK_TYPES_LIST
+#undef X
+        }
+        assert(layout);
+        assert(layout->rowsWordMatrix() == 10 && layout->colsWordMatrix() == 11);
 
         ++testedLayouts;
         const auto ring = ledGeometry(*layout, 60, false);
@@ -205,15 +228,18 @@ void testLayouts() {
         for (uint16_t index : minutes)
             assert(index < ring.ringStart);
     }
+    assert(testedLayouts == 20);
+    assert(!isValidClockTypeDef(0) && !isValidClockTypeDef(28) &&
+           !isValidClockTypeDef(256));
     printf("Verified LED 115 across %u 10x11 layout entries.\n", testedLayouts);
 
-    for (ClockType *layout : {layouts[12], layouts[17]}) {
+    for (ClockType *layout : std::initializer_list<ClockType *>{&_de10x11Alternative, &_de10x11Nero}) {
         const auto legacy = ledGeometry(*layout, 60, true);
         assert(legacy.ringStart == 114 && legacy.legacyMinutes);
         assert(legacy.installed == 174 && legacy.transmitted == 234);
     }
     G.buildTypeDef = BuildTypeDef::DoubleRes;
-    assert(ledGeometry(*layouts[12], 60, true).ringStart >= 220);
+    assert(ledGeometry(_de10x11Alternative, 60, true).ringStart >= 220);
 }
 
 void testRingAndPower() {
@@ -304,12 +330,12 @@ void testAnimations() {
 
 void testWps() {
     hardware.flags = hardwareSettings::WpsEnabled;
-    hardware.wpsPin = 12;
+    hardware.wpsPin = 21;
     G.hardwarePins = {3, 255, 255, 255};
     G.i2cSdaPin = 4;
     G.i2cSclPin = 5;
     assert(!wpsPinAllowed(4) && !wpsPinAllowed(3) && !wpsPinAllowed(6));
-    assert(wpsPinAllowed(12));
+    assert(wpsPinAllowed(21));
     using State = WpsButton::State;
 
     for (int scenario = 0; scenario < 5; ++scenario) {
@@ -327,13 +353,13 @@ void testWps() {
                (scenario == 4 ? State::Failed : State::Pairing));
         assert(!wifiManager.active);
         if (scenario == 0 || scenario == 3) {
-            station = {{'n', 'e', 'w'}};
-            wpsCallback(WPS_CB_ST_SUCCESS);
+            station = {{{'n', 'e', 'w'}}};
+            wpsCallback(ARDUINO_EVENT_WPS_ER_SUCCESS);
             assert(button.update() == State::Connecting && connecting);
             if (scenario == 0) {
                 wifiStatus = WL_CONNECTED;
                 assert(button.update() == State::Success);
-                assert(saved && stored.ssid[0] == 'n');
+                assert(saved && stored.sta.ssid[0] == 'n');
                 assert(!button.needsPortal());
             } else {
                 clockMs += 20000;
@@ -342,7 +368,7 @@ void testWps() {
             }
         } else if (scenario < 4) {
             if (scenario == 1)
-                wpsCallback(WPS_CB_ST_FAILED);
+                wpsCallback(ARDUINO_EVENT_WPS_ER_FAILED);
             else
                 clockMs += 120000;
             assert(button.update() == State::Failed);
@@ -364,6 +390,6 @@ int main() {
     testRingAndPower();
     testAnimations();
     testWps();
-    puts("Legacy EEPROM, 35 layouts, ring bounds/directions, power frames and "
+    puts("Legacy EEPROM, independent NVS, 20 layouts, ring bounds/directions, power frames and "
          "mock WPS passed.");
 }
