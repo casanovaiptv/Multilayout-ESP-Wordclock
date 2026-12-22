@@ -321,7 +321,7 @@ function renderLiveFrame(data) {
 	if (element.children.length !== 110) return;
 	Array.from(element.children).forEach((cell, index) => {
 		const hex = data.pixels.slice(index * 6, index * 6 + 6);
-		const rgb = hex.match(/../g).map(channel => parseInt(channel, 16));
+		const rgb = [0, 2, 4].map(offset => parseInt(hex.slice(offset, offset + 2), 16));
 		const peak = Math.max(...rgb);
 		cell.classList.toggle("lit", peak > 0);
 		// Preserve hue, but make very dim, nonzero LEDs readable on a screen.

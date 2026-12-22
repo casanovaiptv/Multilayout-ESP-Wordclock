@@ -246,6 +246,22 @@ module.exports = function(grunt) {
 			"window.layoutPreviews=" + JSON.stringify(previews) + ";");
 	});
 
+	// Validate the embedded JavaScript after inlining and minification.
+	grunt.registerTask("check-embedded-scripts", function() {
+		const vm = require("node:vm");
+		const html = grunt.file.read(grunt.config.get("settings.tempDirectory") + "/index.html");
+		const scripts = Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi));
+		if (scripts.length === 0) grunt.fail.fatal("Missing embedded JavaScript");
+		scripts.forEach((script, index) => {
+			try {
+				// eslint-disable-next-line no-new -- compiling without executing is the test
+				new vm.Script(script[1], { filename: "embedded-script-" + index + ".js" });
+			} catch (error) {
+				grunt.fail.fatal("Embedded JavaScript " + index + ": " + error.message);
+			}
+		});
+	});
+
 	grunt.registerTask("lint", ["eslint", "stylelint", "htmllint"]);
 
 	grunt.registerTask("build", [
@@ -262,6 +278,7 @@ module.exports = function(grunt) {
 		"replace:pioenv",
 		"assets_inline",
 		"htmlmin",
+		"check-embedded-scripts",
 		"compress",
 		"copy:html_to_h"
 	]);
