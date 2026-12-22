@@ -113,6 +113,8 @@ let TRANSLATION_NL = {
 			"h2": "Weergave",
 			"text": "Verandering van formaat is alleen zichtbaar na herstart.",
 			"variant": "Klok variant",
+			"preview-live": "Live",
+			"preview-unavailable": "Geen livegegevens",
 			"de-10-11": "🇩🇪 10 × 11",
 			"de-10-11-alt": "🇩🇪 10 × 11 Alternatief",
 			"de-10-11-alt-frame": "🇩🇪 10 × 11 Alternatief Frame",

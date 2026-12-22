@@ -58,8 +58,17 @@ try {
     assert.equal(await page.locator('#front-layout option[value="13"], #front-layout option[value="18"]').count(), 0);
     await page.locator("#front-layout").selectOption("34");
     assert.equal(await value("front-layout"), "34");
+    assert.equal(await page.locator("#selected-layout-preview span").count(), 110);
+    assert.deepEqual(await page.locator("#selected-layout-preview span").allTextContents(),
+        await page.evaluate(() => window.layoutPreviews[34]));
+    assert.ok((await page.locator("#selected-layout-preview").textContent()).includes("İ"));
 
     await open("main");
+    await page.waitForFunction(() => document.getElementById("live-layout-preview").dataset.live === "true");
+    assert.deepEqual(await page.locator("#live-layout-preview span").allTextContents(),
+        await page.evaluate(() => window.layoutPreviews[34]));
+    assert.ok(await page.locator("#live-layout-preview .lit").count() > 0);
+    assert.ok(await page.locator("#live-layout-preview span:not(.lit)").count() > 0);
     await page.locator('.swatch[data-color="#66a5d7"]').click();
     await page.locator("#brightness-24").selectOption("60");
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("wordclock-development-demo-v1")));

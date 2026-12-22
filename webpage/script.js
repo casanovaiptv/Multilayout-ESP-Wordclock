@@ -3,6 +3,7 @@ const iro = window.iro; // require("@jaames/iro");
 // minified.js dependency removed
 let debugMessageReconfigured = " was reconfigured.";
 let websocket;
+let previewLastReceived = 0;
 let hardwareLoaded = false;
 let calibrationActive = false;
 let hardwareAction = "";
@@ -98,7 +99,8 @@ const CMD = {
 	REQ_I2C_SCAN: 207,
 	REQ_MATTER_STATUS: 208,
 	REQ_MATTER_PAIRING: 209,
-	REQ_MATTER_RESET: 210
+	REQ_MATTER_RESET: 210,
+	REQ_LIVE_PREVIEW: 211
 };
 
 /**
@@ -259,6 +261,85 @@ function setMqttStatus(status) {
 	value.textContent = i18next.t(value.dataset.i18next);
 }
 
+function renderLayoutPreview(elementId, layoutId) {
+	const element = document.getElementById(elementId);
+	if (element.dataset.layout === String(layoutId)) return;
+	delete element.dataset.live;
+	const letters = (window.layoutPreviews || {})[layoutId];
+	element.textContent = "";
+	delete element.dataset.layout;
+	if (!letters || letters.length !== 110) return;
+	letters.forEach(letter => {
+		const cell = document.createElement("span");
+		cell.textContent = letter;
+		element.appendChild(cell);
+	});
+	element.dataset.layout = layoutId;
+}
+
+function renderActiveLayout(layoutId) {
+	const select = document.getElementById("front-layout");
+	const option = Array.from(select.options).find(item => Number(item.value) === Number(layoutId));
+	const name = document.getElementById("active-layout-name");
+	if (option) {
+		name.dataset.i18next = option.dataset.i18next;
+		name.textContent = i18next.t(option.dataset.i18next);
+	} else {
+		delete name.dataset.i18next;
+		name.textContent = "";
+	}
+	if (document.getElementById("live-layout-preview").dataset.layout !== String(layoutId)) {
+		setLivePreviewStatus(false);
+	}
+	renderLayoutPreview("live-layout-preview", layoutId);
+	document.getElementById("active-layout").hidden = !window.layoutPreviews || !window.layoutPreviews[layoutId];
+}
+
+function setLivePreviewStatus(live) {
+	const status = document.getElementById("live-layout-status");
+	const key = live ? "view.front.preview-live" : "view.front.preview-unavailable";
+	if (status.dataset.i18next === key) return;
+	status.dataset.i18next = key;
+	status.textContent = i18next.t(key);
+}
+
+function clearLivePreview() {
+	const element = document.getElementById("live-layout-preview");
+	delete element.dataset.live;
+	Array.from(element.children).forEach(cell => {
+		cell.classList.remove("lit");
+		cell.style.color = "";
+	});
+	setLivePreviewStatus(false);
+	previewLastReceived = 0;
+}
+
+function renderLiveFrame(data) {
+	if (typeof data.pixels !== "string" || !/^[0-9a-f]{660}$/i.test(data.pixels)) return;
+	renderActiveLayout(data.layout);
+	const element = document.getElementById("live-layout-preview");
+	if (element.children.length !== 110) return;
+	Array.from(element.children).forEach((cell, index) => {
+		const hex = data.pixels.slice(index * 6, index * 6 + 6);
+		const rgb = hex.match(/../g).map(channel => parseInt(channel, 16));
+		const peak = Math.max(...rgb);
+		cell.classList.toggle("lit", peak > 0);
+		// Preserve hue, but make very dim, nonzero LEDs readable on a screen.
+		cell.style.color = peak ? "rgb(" + rgb.map(channel => Math.round(channel * Math.max(1, 100 / peak))).join(",") + ")" : "";
+	});
+	element.dataset.live = "true";
+	setLivePreviewStatus(true);
+	previewLastReceived = Date.now();
+}
+
+function requestLivePreview() {
+	if (previewLastReceived && Date.now() - previewLastReceived > 3000) clearLivePreview();
+	if (!document.hidden && document.querySelector(".section-main").offsetWidth &&
+		websocket && websocket.readyState === WebSocket.OPEN) {
+		websocket.send(nstr(CMD.REQ_LIVE_PREVIEW));
+	}
+}
+
 function initWebsocket() {
 	websocket = new WebSocket(ipEsp);
 
@@ -310,6 +391,7 @@ function initWebsocket() {
 		setCalibrationState(false, false);
 		setHardwareStatus("offline");
 		if (matterSupported) showMatterStatus({ status: "offline" });
+		clearLivePreview();
 
 		debugMessage(`The connection with the websocket was closed (code ${event.code}).`, event);
 	};
@@ -317,6 +399,11 @@ function initWebsocket() {
 	websocket.onmessage = function(event) {
 
 		let data = JSON.parse(event.data);
+
+		if (data.command === "livePreview") {
+			renderLiveFrame(data);
+			return;
+		}
 
 		if (data.command !== "matter") {
 			debugMessage(`WebSocket response arrived (command ${data.command}).`, data);
@@ -408,6 +495,8 @@ function initWebsocket() {
 
 				hasSpecialWordHappyBirthday = data.hasSpecialWordHappyBirthday;
 				document.getElementById("front-layout").value = data.clockTypeDef;
+				renderLayoutPreview("selected-layout-preview", data.clockTypeDef);
+				renderActiveLayout(data.clockTypeDef);
 				document.getElementById("buildtype").value = data.buildtype;
 				document.getElementById("whitetype").value = data.wType;
 				document.getElementById("colortype").value = data.colortype;
@@ -975,6 +1064,8 @@ document.addEventListener("DOMContentLoaded", function() {
 	setElementsForFunctionsMenu();
 	initWebsocket();
 	setColors();
+	renderLayoutPreview("selected-layout-preview", document.getElementById("front-layout").value);
+	setInterval(requestLivePreview, 500);
 
 	document.getElementById("colorize-mode").addEventListener("change", event => {
 		paletteMode = Number(event.target.value);
@@ -1296,6 +1387,7 @@ document.addEventListener("DOMContentLoaded", function() {
 	const frontLayoutBtn = document.getElementById("front-layout");
 	if (frontLayoutBtn) {
 		frontLayoutBtn.addEventListener("change", function() {
+			renderLayoutPreview("selected-layout-preview", this.value);
 			sendCmd(CMD.SET_CLOCK_TYPE, nstr(this.value));
 			sendCmd(CMD.REQ_CONFIG_VALUES);
 			debugMessage(`FrontLayout${debugMessageReconfigured}`);

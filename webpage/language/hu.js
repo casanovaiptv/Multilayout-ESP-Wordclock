@@ -113,6 +113,8 @@ let TRANSLATION_HU = {
 			"h2": "Elölnézet",
 			"text": "A mátrixméret változtatása az óra újraindításakor lép életbe.",
 			"variant": "Óraváltozatok kiválasztása",
+			"preview-live": "Élő",
+			"preview-unavailable": "Nincsenek élő adatok",
 			"de-10-11": "🇩🇪 10 × 11",
 			"de-10-11-alt": "🇩🇪 10 × 11 Alternatív",
 			"de-10-11-alt-frame": "🇩🇪 10 × 11 Alternatív keretek",

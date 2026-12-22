@@ -183,11 +183,21 @@ void disconnected(uint8_t client);
 void handle(uint8_t client, const uint8_t *payload, size_t length);
 } // namespace hardwareWeb
 
+void sendLivePreview(uint8_t client);
+
 void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
                     size_t length) {
     // Disable Accesspoint Mode Disable Timer on Web Event
     if (statusAccessPoint > 0) {
         statusAccessPoint = 0;
+    }
+
+    // Live preview requests are read-only and must not overwrite G.conf or
+    // flood serial logs during normal use.
+    if (type == WStype_TEXT && length == 3 && payload &&
+        split(payload, 0) == COMMAND_REQUEST_LIVE_PREVIEW) {
+        sendLivePreview(num);
+        return;
     }
 
     payload = (payload == NULL) ? (uint8_t *)"" : payload;

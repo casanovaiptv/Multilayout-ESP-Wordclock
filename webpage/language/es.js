@@ -113,6 +113,8 @@ let TRANSLATION_ES = {
 			"h2": "Front",
 			"text": "Los cambios en el tamaño de la matriz solo se aplican cuando se reinicia el reloj.",
 			"variant": "Elección de variante de reloj",
+			"preview-live": "En directo",
+			"preview-unavailable": "Sin datos en directo",
 			"de-10-11": "🇩🇪 10 × 11",
 			"de-10-11-alt": "🇩🇪 10 × 11 Alternativ",
 			"de-10-11-alt-frame": "🇩🇪 10 × 11 Alternativer Rahmen",

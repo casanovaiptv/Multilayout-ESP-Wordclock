@@ -170,6 +170,11 @@
                 </header>
 
                 <div class="box box-color">
+                    <div id="active-layout" class="layout-preview-wrap" hidden>
+                        <div id="active-layout-name"></div>
+                        <small id="live-layout-status" data-i18next="view.front.preview-unavailable"></small>
+                        <div id="live-layout-preview" class="layout-preview layout-live"></div>
+                    </div>
                     <div class="pure-form palette-control">
                             <label for="colorize-mode" data-i18next="functions.color.mode.label"></label>
                             <select id="colorize-mode" size="1">
@@ -599,6 +604,7 @@
                                 <option value="34" data-i18next="view.front.tr-10-11"></option>
                             </select>
                             </div>
+                            <div id="selected-layout-preview" class="layout-preview"></div>
                             <div class="pure-control-group specific-minute-direction">
                                 <label for="layvar-0" data-i18next="view.front.invert-min-dir"></label>
                                 <label class="switch">
@@ -1118,6 +1124,7 @@
 <script src="./i18next.min.js"></script>
 <script src="./i18nextBrowserLanguageDetector.min.js"></script>
 <script src="./iro.min.js"></script>
+<script src="./layout-previews.js"></script>
 <script src="./script.js"></script>
 <script src="./language/en.js"></script>
 <script src="./language/de.js"></script>

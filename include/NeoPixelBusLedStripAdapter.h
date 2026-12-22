@@ -2,12 +2,20 @@
 
 #include "LedPower.h"
 #include "LedStripInterface.h"
+#include "LivePreviewFrame.h"
 #include "NeoMultiFeature.hpp"
 #include <memory>
 
 uint32_t estimatedLedMa = 0;
 bool powerLimiting = false;
 bool powerRecovering = false;
+
+LivePreviewFrame livePreviewFrame;
+
+template <typename Strip> void captureLivePreview(Strip &strip) {
+    livePreviewFrame.capture(strip, usedClockType, G.buildTypeDef,
+                             physicalLedCount, G.clockTypeDef);
+}
 
 class LedPowerOutput {
     std::unique_ptr<uint8_t[]> backup;
@@ -53,6 +61,7 @@ public:
             if (!backup) {
                 // Fail with LEDs dark if an output buffer cannot be reserved.
                 strip.ClearTo(0);
+                captureLivePreview(strip);
                 strip.Show();
                 estimatedLedMa = ledPower::estimate(physicalLedCount, 0);
                 return;
@@ -65,12 +74,14 @@ public:
                     sum += pixels[i];
             }
             strip.Dirty();
+            captureLivePreview(strip);
             strip.Show(false);
             // RMT uses two buffers and swaps them on Show. DMA
             // encodes into its transmit buffer, and bit bang is synchronous.
             memcpy(strip.Pixels(), backup.get(), size);
             strip.Dirty();
         } else {
+            captureLivePreview(strip);
             strip.Show();
         }
         estimatedLedMa = ledPower::estimate(physicalLedCount, sum);
