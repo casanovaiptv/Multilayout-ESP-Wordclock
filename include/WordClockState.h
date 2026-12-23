@@ -1,7 +1,7 @@
 #pragma once
 #include "Arduino.h"
-#include "HardwareSettings.h"
 #include "BasicSettings.h"
+#include "HardwareSettings.h"
 #include "version.gen.h"
 
 #define PAYLOAD_LENGTH 30

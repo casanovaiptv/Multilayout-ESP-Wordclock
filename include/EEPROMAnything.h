@@ -223,8 +223,7 @@ void restoreBasicSettings() {
     if (!basicSettingsLocked)
         return;
     G.clockTypeDef = permanentBasicSettings.layout;
-    G.buildTypeDef =
-        static_cast<BuildTypeDef>(permanentBasicSettings.build);
+    G.buildTypeDef = static_cast<BuildTypeDef>(permanentBasicSettings.build);
     for (uint8_t i = 0; i < 6; ++i)
         G.layoutVariant[i] = (permanentBasicSettings.variants & (1U << i)) != 0;
     permanentBasicSettings.restoreHardware(hardware);
