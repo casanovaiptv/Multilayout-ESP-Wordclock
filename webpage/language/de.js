@@ -411,7 +411,12 @@ let TRANSLATION_DE_DE = {
 
 	"basic-settings": {
 		"h1": "Grundeinstellungen",
-		"empty": "Noch keine Grundeinstellungen verfügbar."
+		"save": "Speichern",
+		"attention": "ACHTUNG – dauerhaft festschreiben",
+		"warning": "Die Grundeinstellungen werden dauerhaft im Gerät gespeichert und bei einem Werksreset automatisch wiederhergestellt. Anschließend wird der Menüpunkt „Grundeinstellungen“ ausgeblendet. Über die normale Weboberfläche können diese Einstellungen dann nicht mehr geändert werden.",
+		"lock": "Grundeinstellungen dauerhaft festschreiben",
+		"confirm": "Grundeinstellungen dauerhaft festschreiben? Sie werden bei einem Werksreset übernommen. Der Menüpunkt wird nach erfolgreicher Speicherung ausgeblendet.",
+		"locked": "Die Grundeinstellungen sind bereits dauerhaft festgeschrieben."
 	},
 	"smart-home": {
 		"h1": "Smart Home",

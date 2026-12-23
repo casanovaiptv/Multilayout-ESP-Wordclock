@@ -1,6 +1,7 @@
 #pragma once
 #include "Arduino.h"
 #include "HardwareSettings.h"
+#include "BasicSettings.h"
 #include "version.gen.h"
 
 #define PAYLOAD_LENGTH 30
@@ -276,6 +277,8 @@ constexpr uint8_t wordColumns = 18;
 uint8_t wordTags[MAX_ROW_SIZE][wordColumns] = {};
 
 hardwareSettings::Settings hardware;
+basicSettings::Profile permanentBasicSettings;
+bool basicSettingsLocked = false;
 uint16_t ringStart = 0;
 uint16_t physicalLedCount = 0;
 bool legacyMinuteWiring = false;

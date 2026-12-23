@@ -58,11 +58,32 @@ bool applySettings(const hardwareSettings::Settings &settings) {
     return true;
 }
 
+bool applyBasicSettings(const hardwareSettings::Settings &settings,
+                        uint8_t layout, uint8_t build, uint8_t variants) {
+    const auto previous = G;
+    G.clockTypeDef = layout;
+    G.buildTypeDef = static_cast<BuildTypeDef>(build);
+    for (uint8_t i = 0; i < 6; ++i)
+        G.layoutVariant[i] = (variants & (1U << i)) != 0;
+    if (settings.has(hardwareSettings::RingEnabled) && !ringCount() &&
+        G.secondVariant == SecondVariant::Off)
+        G.secondVariant = SecondVariant::FrameDot;
+    if (!persist(settings)) {
+        G = previous;
+        eeprom::writeAnything(0, G);
+        return false;
+    }
+    clockWork.refreshActiveLayout();
+    // Refresh may normalize minute/language settings for the selected layout.
+    return eeprom::write();
+}
+
 void reply(uint8_t client, const char *error, bool telemetry = false) {
     StaticJsonDocument<512> output;
     output["command"] = "hardware";
     output["error"] = error;
     output["telemetry"] = telemetry;
+    output["basicLocked"] = basicSettingsLocked;
     output["enabled"] = ringCount() != 0;
     output["count"] = hardware.ringCount;
     output["offset"] = hardware.ringOffset;
@@ -104,11 +125,22 @@ void handle(uint8_t client, const uint8_t *payload, size_t length) {
         return;
     }
 
+    const bool lockBasic = !strcmp(action, "lock-basic");
+    const bool applyBasic = lockBasic || !strcmp(action, "apply-basic");
     const bool applyAll = !strcmp(action, "apply");
-    const bool applyRing = applyAll || !strcmp(action, "apply-ring");
+    const bool applyRing =
+        applyBasic || applyAll || !strcmp(action, "apply-ring");
     const bool applyHardware = applyAll || !strcmp(action, "apply-hardware");
     const bool applyPower = applyHardware || !strcmp(action, "apply-power");
-    const bool applyWps = applyHardware || !strcmp(action, "apply-wps");
+    const bool applyWps =
+        applyBasic || applyHardware || !strcmp(action, "apply-wps");
+    if (basicSettingsLocked &&
+        (applyRing || applyWps || !strcmp(action, "start") ||
+         !strcmp(action, "save") || !strcmp(action, "plus") ||
+         !strcmp(action, "minus"))) {
+        reply(client, "locked");
+        return;
+    }
     if (applyRing || applyPower || applyWps) {
         if (calibrating()) {
             reply(client, "busy");
@@ -153,11 +185,37 @@ void handle(uint8_t client, const uint8_t *payload, size_t length) {
                 settings.flags |= WpsEnabled;
             settings.wpsPin = command["pin"];
         }
+        uint8_t layout = G.clockTypeDef;
+        uint8_t build = static_cast<uint8_t>(G.buildTypeDef);
+        uint8_t variants = 0;
+        if (applyBasic) {
+            if (!command["layout"].is<uint8_t>() ||
+                !command["build"].is<uint8_t>() ||
+                !command["variants"].is<uint8_t>()) {
+                reply(client, "invalid");
+                return;
+            }
+            layout = command["layout"];
+            build = command["build"];
+            variants = command["variants"];
+            if (!isValidClockTypeDef(layout) ||
+                canonicalLayout(layout) != layout || build > 4 ||
+                (variants & ~63)) {
+                reply(client, "invalid");
+                return;
+            }
+            if (layout != G.clockTypeDef)
+                settings.flags &= ~LegacyWiring;
+        }
         if (!settings.valid()) {
             error = "invalid";
         } else if (applyWps && settings.has(WpsEnabled) &&
                    !wpsPinAllowed(settings.wpsPin)) {
             error = "gpio";
+        } else if (applyBasic) {
+            if (!applyBasicSettings(settings, layout, build, variants) ||
+                (lockBasic && !eeprom::lockBasicSettings()))
+                error = "storage";
         } else if (!applySettings(settings)) {
             error = "storage";
         }

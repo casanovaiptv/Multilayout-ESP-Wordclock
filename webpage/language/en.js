@@ -411,7 +411,12 @@ let TRANSLATION_EN_US = {
 
 	"basic-settings": {
 		"h1": "Basic settings",
-		"empty": "No basic settings are available yet."
+		"save": "Save",
+		"attention": "ATTENTION – save permanently",
+		"warning": "The basic settings will be permanently stored on the device and automatically restored after a factory reset. The Basic settings menu will then be hidden. These settings can no longer be changed through the normal web interface.",
+		"lock": "Permanently save basic settings",
+		"confirm": "Permanently save the basic settings? They will be restored after a factory reset and the menu will be hidden after successful saving.",
+		"locked": "The basic settings have already been permanently saved."
 	},
 	"smart-home": {
 		"h1": "Smart Home",

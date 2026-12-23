@@ -167,6 +167,71 @@ void testMigration() {
     }
 }
 
+void testPermanentBasicSettings() {
+    Preferences::eraseForTest();
+    G = {};
+    G.clockTypeDef = 34;
+    G.buildTypeDef = BuildTypeDef::DoubleRes;
+    G.layoutVariant[MirrorHorizontal] = true;
+    G.layoutVariant[ExtraLedPerRow] = true;
+    G.layoutVariant[MeanderRows] = true;
+    hardware = hardwareSettings::factoryDefaults();
+    hardware.ringCount = 72;
+    hardware.ringOffset = 19;
+    hardware.flags |= hardwareSettings::RingReverse;
+    hardware.wpsPin = 21;
+    assert(eeprom::write());
+    eeprom::read();
+    assert(!basicSettingsLocked);
+
+    // A failed NVS write must not hide the setup menu.
+    Preferences::failWrite = true;
+    assert(!eeprom::lockBasicSettings());
+    assert(!basicSettingsLocked);
+    Preferences::failWrite = false;
+    assert(eeprom::lockBasicSettings());
+    assert(basicSettingsLocked);
+    assert(permanentBasicSettings.storedValid());
+    const auto fixed = permanentBasicSettings;
+
+    // Normal operation can change the power limit without changing the
+    // permanent profile. The main-screen seconds mode is not frozen either.
+    hardware.supplyMa = 3100;
+    hardware.reserveMa = 400;
+    hardware.flags &= ~hardwareSettings::RingEnabled;
+    G.secondVariant = SecondVariant::Off;
+    assert(eeprom::write());
+    eeprom::read();
+    assert(basicSettingsLocked);
+    assert(memcmp(&fixed, &permanentBasicSettings, sizeof(fixed)) == 0);
+
+    // Simulate the factory-reset defaults before restoring the snapshot.
+    memset(EEPROM.bytes, 0xFF, sizeof(EEPROM.bytes));
+    eeprom::read();
+    G = {};
+    G.clockTypeDef = DEFAULT_LAYOUT;
+    G.buildTypeDef = DEFAULT_BUILDTYPE;
+    eeprom::restoreBasicSettings();
+    assert(G.clockTypeDef == 34);
+    assert(G.buildTypeDef == BuildTypeDef::DoubleRes);
+    assert(G.layoutVariant[MirrorHorizontal]);
+    assert(G.layoutVariant[ExtraLedPerRow] && G.layoutVariant[MeanderRows]);
+    assert(hardware.ringCount == 72 && hardware.ringOffset == 19);
+    assert(hardware.has(hardwareSettings::RingEnabled));
+    assert(hardware.has(hardwareSettings::RingReverse));
+    assert(hardware.wpsPin == 21 && hardware.has(hardwareSettings::WpsEnabled));
+    assert(hardware.supplyMa == 3100 && hardware.reserveMa == 400);
+    assert(eeprom::write());
+
+    // Corruption of the independent profile must not lock the UI.
+    Preferences::data["tg-basic/profile"][5] ^= 1;
+    eeprom::read();
+    assert(!basicSettingsLocked && hardware.storedValid());
+    Preferences::eraseForTest();
+    eeprom::read();
+    assert(!basicSettingsLocked);
+}
+
 void testLayouts() {
     ClockType *layouts[] = {
 #define X(name, id, var) &var,
@@ -444,6 +509,7 @@ void testLivePreview() {
 
 int main() {
     testMigration();
+    testPermanentBasicSettings();
     testLayouts();
     testRingAndPower();
     testAnimations();

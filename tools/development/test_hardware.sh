@@ -41,24 +41,31 @@ cat > "$test_dir/Preferences.h" <<'HEADER'
 #pragma once
 #include <vector>
 #include <cstring>
+#include <map>
+#include <string>
 struct Preferences {
-    static std::vector<uint8_t> data;
-    static void eraseForTest() { data.clear(); }
-    bool begin(const char *, bool) { return true; }
+    static std::map<std::string, std::vector<uint8_t>> data;
+    static bool failWrite;
+    static void eraseForTest() { data.clear(); failWrite = false; }
+    std::string space;
+    bool begin(const char *name, bool) { space = name; return true; }
     void end() {}
-    size_t getBytesLength(const char *) { return data.size(); }
-    size_t getBytes(const char *, void *output, size_t count) {
-        if (count != data.size()) return 0;
-        memcpy(output, data.data(), count);
+    size_t getBytesLength(const char *key) { return data[space + "/" + key].size(); }
+    size_t getBytes(const char *key, void *output, size_t count) {
+        auto &record = data[space + "/" + key];
+        if (count != record.size()) return 0;
+        memcpy(output, record.data(), count);
         return count;
     }
-    size_t putBytes(const char *, const void *input, size_t count) {
+    size_t putBytes(const char *key, const void *input, size_t count) {
+        if (failWrite) return 0;
         auto bytes = static_cast<const uint8_t *>(input);
-        data.assign(bytes, bytes + count);
+        data[space + "/" + key].assign(bytes, bytes + count);
         return count;
     }
 };
-std::vector<uint8_t> Preferences::data;
+std::map<std::string, std::vector<uint8_t>> Preferences::data;
+bool Preferences::failWrite = false;
 HEADER
 cat > "$test_dir/esp_wifi.h" <<'HEADER'
 #pragma once

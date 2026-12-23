@@ -168,6 +168,68 @@ bool storeHardware(const hardwareSettings::Settings &settings) {
     return ok;
 }
 
+bool readBasicSettings(basicSettings::Profile &profile) {
+    Preferences prefs;
+    if (!prefs.begin("tg-basic", true))
+        return false;
+    basicSettings::Profile candidate;
+    const bool ok =
+        prefs.getBytesLength("profile") == sizeof(candidate) &&
+        prefs.getBytes("profile", &candidate, sizeof(candidate)) ==
+            sizeof(candidate) &&
+        candidate.storedValid() && isValidClockTypeDef(candidate.layout) &&
+        hardwareSettings::canonicalLayout(candidate.layout) == candidate.layout;
+    prefs.end();
+    if (ok)
+        profile = candidate;
+    return ok;
+}
+
+basicSettings::Profile captureBasicSettings() {
+    basicSettings::Profile profile;
+    profile.layout = G.clockTypeDef;
+    profile.build = static_cast<uint8_t>(G.buildTypeDef);
+    for (uint8_t i = 0; i < 6; ++i) {
+        if (G.layoutVariant[i])
+            profile.variants |= 1U << i;
+    }
+    profile.ringCount = hardware.ringCount;
+    profile.ringOffset = hardware.ringOffset;
+    profile.flags = hardware.flags & basicSettings::HardwareFlags;
+    profile.wpsPin = hardware.wpsPin;
+    return profile.sealed();
+}
+
+bool lockBasicSettings() {
+    if (basicSettingsLocked)
+        return true;
+    const auto record = captureBasicSettings();
+    if (!record.storedValid() || !isValidClockTypeDef(record.layout))
+        return false;
+    Preferences prefs;
+    if (!prefs.begin("tg-basic", false))
+        return false;
+    const bool ok =
+        prefs.putBytes("profile", &record, sizeof(record)) == sizeof(record);
+    prefs.end();
+    if (ok) {
+        permanentBasicSettings = record;
+        basicSettingsLocked = true;
+    }
+    return ok;
+}
+
+void restoreBasicSettings() {
+    if (!basicSettingsLocked)
+        return;
+    G.clockTypeDef = permanentBasicSettings.layout;
+    G.buildTypeDef =
+        static_cast<BuildTypeDef>(permanentBasicSettings.build);
+    for (uint8_t i = 0; i < 6; ++i)
+        G.layoutVariant[i] = (permanentBasicSettings.variants & (1U << i)) != 0;
+    permanentBasicSettings.restoreHardware(hardware);
+}
+
 bool write() {
     // Invalid legacy data must not replace a valid NVS record during startup.
     if (hardware.valid() && !storeHardware(hardware))
@@ -213,6 +275,7 @@ void read() {
         if (hardware.storedValid() && !storeHardware(hardware))
             Serial.println("Could not migrate hardware profile to NVS");
     }
+    basicSettingsLocked = readBasicSettings(permanentBasicSettings);
     readAnything(fireSettingsAddress, fireSettings);
     if (!fireSettings.valid())
         fireSettings = FireSettings{};

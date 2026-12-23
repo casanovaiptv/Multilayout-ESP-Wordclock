@@ -5,6 +5,8 @@ let debugMessageReconfigured = " was reconfigured.";
 let websocket;
 let previewLastReceived = 0;
 let hardwareLoaded = false;
+let basicFrontLoaded = false;
+let basicLocked = true;
 let calibrationActive = false;
 let hardwareAction = "";
 let matterSupported = false;
@@ -219,16 +221,16 @@ function receiveLayoutVariants(data) {
 	const wiring = document.getElementById("wiring-type");
 	// Preserve a previously stored extra-LED/non-meander combination until explicitly changed.
 	wiring.value = layVar[4] ? (layVar[5] ? "2" : "") : (layVar[5] ? "1" : "0");
-	wiring.disabled = false;
+	basicFrontLoaded = true;
+	wiring.disabled = basicLocked;
+	updateBasicButtons();
 }
 
-function sendLayoutVariants() {
-	if (document.getElementById("wiring-type").disabled) return;
+function collectLayoutVariants() {
 	for (let i = 0; i < 4; i++) {
 		layVar[i] = document.getElementById(`layvar-${i}`).checked ? 1 : 0;
 	}
-	sendCmd(CMD.SET_LAYOUT_VARIANT, layVar.map(nstr).join(""));
-	debugMessage(`layVar${debugMessageReconfigured}`);
+	return layVar.reduce((flags, value, index) => flags | (value << index), 0);
 }
 
 function updateMinuteOptions(supportedMinuteVariants) {
@@ -403,6 +405,8 @@ function initWebsocket() {
 
 		autoBrightStop();
 		hardwareLoaded = false;
+		basicFrontLoaded = false;
+		setBasicLocked(true);
 		setCalibrationState(false, false);
 		setHardwareStatus("offline");
 		if (matterSupported) showMatterStatus({ status: "offline" });
@@ -963,29 +967,66 @@ function sendHardware(action, values) {
 		return;
 	}
 	if (action !== "status") hardwareAction = action;
+	updateBasicButtons();
 	websocket.send(JSON.stringify(Object.assign({ hardware: action }, values)));
 }
 
 function setHardwareStatus(status) {
-	const message = status ? i18next.t(`hardware.${status}`) : "";
+	const message = status === "locked" ? i18next.t("basic-settings.locked")
+		: (status ? i18next.t(`hardware.${status}`) : "");
 	if (!hardwareAction || hardwareAction === "apply-power") {
 		document.getElementById("power-status").textContent = message;
 	}
-	if (!hardwareAction || hardwareAction === "apply-wps") {
-		document.getElementById("wps-status").textContent = message;
+	if (!hardwareAction || ["apply-basic", "lock-basic"].includes(hardwareAction)) {
+		document.getElementById("basic-status").textContent = message;
 	}
-	if (hardwareAction !== "apply-power" && hardwareAction !== "apply-wps") {
+	if (hardwareAction !== "apply-power") {
 		document.getElementById("ring-status").textContent = message;
 	}
+}
+
+function updateBasicButtons() {
+	const disabled = !hardwareLoaded || !basicFrontLoaded || basicLocked || calibrationActive || Boolean(hardwareAction);
+	["basic-save", "basic-lock"].forEach(id => {
+		document.getElementById(id).disabled = disabled;
+	});
+}
+
+function setBasicLocked(locked) {
+	basicLocked = locked;
+	const menuItem = document.getElementById("basic-settings-menu");
+	menuItem.hidden = locked;
+	document.getElementById("wiring-type").disabled = locked || !basicFrontLoaded;
+	if (locked && menuItem.firstElementChild.classList.contains("pure-menu-selected")) {
+		document.querySelector('.pure-menu-link[data-navigation="main"]').click();
+	}
+	updateBasicButtons();
+}
+
+function saveBasicSettings(permanent) {
+	const element = id => document.getElementById(id);
+	if (element("basic-save").disabled || !element("ring-form").reportValidity() ||
+		!element("wps-form").reportValidity()) return;
+	if (permanent && !window.confirm(i18next.t("basic-settings.confirm"))) return;
+	sendHardware(permanent ? "lock-basic" : "apply-basic", {
+		layout: Number(element("front-layout").value),
+		build: Number(element("buildtype").value),
+		variants: collectLayoutVariants(),
+		enabled: element("ring-enabled").checked,
+		count: element("ring-count").valueAsNumber,
+		offset: element("ring-offset").valueAsNumber,
+		reverse: element("ring-reverse").checked,
+		wps: element("wps-enabled").checked,
+		pin: element("wps-pin").valueAsNumber
+	});
 }
 
 function setCalibrationState(active, enabled) {
 	calibrationActive = active;
 	document.getElementById("ring-calibration").hidden = !active;
 	document.getElementById("ring-calibrate").disabled = !enabled || active;
-	["power-apply", "wps-apply", "ring-apply"].forEach(id => {
-		document.getElementById(id).disabled = !hardwareLoaded || active;
-	});
+	document.getElementById("power-apply").disabled = !hardwareLoaded || active;
+	updateBasicButtons();
 	document.querySelectorAll("#power-form input, #wps-form input, #ring-form input, #show-seconds").forEach(input => {
 		input.disabled = !hardwareLoaded || active;
 	});
@@ -1008,7 +1049,7 @@ function receiveHardware(data) {
 		element("power-supply").value = data.supply / 1000;
 		element("power-reserve").value = data.reserve / 1000;
 	}
-	if (firstUpdate || (!data.telemetry && !data.error && hardwareAction === "apply-wps")) {
+	if (firstUpdate || (!data.telemetry && !data.error && ["apply-wps", "apply-basic", "lock-basic"].includes(hardwareAction))) {
 		element("wps-enabled").checked = data.wps;
 		element("wps-pin").value = data.pin;
 	}
@@ -1020,11 +1061,14 @@ function receiveHardware(data) {
 	element("power-estimate").textContent = `${i18next.t("hardware.led-status")} ${amps} A${limiting}`;
 	element("power-estimate").classList.toggle("limiting", data.limiting);
 	if (!data.telemetry) {
-		setHardwareStatus(data.error || (["apply-ring", "apply-power", "apply-wps", "save"].includes(hardwareAction) ? "applied" : ""));
+		const basicApplied = ["apply-basic", "lock-basic"].includes(hardwareAction) && !data.error;
+		setHardwareStatus(data.error || (["apply-ring", "apply-power", "apply-wps", "apply-basic", "lock-basic", "save"].includes(hardwareAction) ? "applied" : ""));
 		hardwareAction = "";
+		if (basicApplied) sendCmd(CMD.REQ_CONFIG_VALUES);
 	} else if (firstUpdate) {
 		setHardwareStatus("");
 	}
+	setBasicLocked(Boolean(data.basicLocked));
 }
 
 function initHardwareForm() {
@@ -1037,12 +1081,7 @@ function initHardwareForm() {
 	});
 	element("ring-form").addEventListener("submit", event => {
 		event.preventDefault();
-		sendHardware("apply-ring", {
-			enabled: element("ring-enabled").checked,
-			count: element("ring-count").valueAsNumber,
-			offset: element("ring-offset").valueAsNumber,
-			reverse: element("ring-reverse").checked
-		});
+		saveBasicSettings(false);
 	});
 	element("power-form").addEventListener("submit", event => {
 		event.preventDefault();
@@ -1054,11 +1093,10 @@ function initHardwareForm() {
 	});
 	element("wps-form").addEventListener("submit", event => {
 		event.preventDefault();
-		sendHardware("apply-wps", {
-			wps: element("wps-enabled").checked,
-			pin: element("wps-pin").valueAsNumber
-		});
+		saveBasicSettings(false);
 	});
+	element("basic-save").addEventListener("click", () => saveBasicSettings(false));
+	element("basic-lock").addEventListener("click", () => saveBasicSettings(true));
 	document.querySelectorAll("[data-hardware-action]").forEach(button => {
 		button.addEventListener("click", () => sendHardware(button.dataset.hardwareAction));
 	});
@@ -1184,6 +1222,7 @@ document.addEventListener("DOMContentLoaded", function() {
 		navLink.addEventListener("click", function(event) {
 			event.preventDefault();
 			let navigation = this.dataset.navigation;
+			if (navigation === "basic-settings" && basicLocked) return;
 
 			setActiveNavigation(navigation);
 			if (menu.classList.contains("menu-open") && moreMenu.contains(this)) moreToggle.focus();
@@ -1410,9 +1449,7 @@ document.addEventListener("DOMContentLoaded", function() {
 	if (frontLayoutBtn) {
 		frontLayoutBtn.addEventListener("change", function() {
 			renderLayoutPreview("selected-layout-preview", this.value);
-			sendCmd(CMD.SET_CLOCK_TYPE, nstr(this.value));
-			sendCmd(CMD.REQ_CONFIG_VALUES);
-			debugMessage(`FrontLayout${debugMessageReconfigured}`);
+			// The selected front is previewed until Basic settings are saved.
 		});
 	}
 
@@ -1632,24 +1669,11 @@ document.addEventListener("DOMContentLoaded", function() {
 		});
 	});
 
-	document.querySelectorAll("[id^='layvar-']").forEach(el => {
-		el.addEventListener("change", sendLayoutVariants);
-	});
-
 	document.getElementById("wiring-type").addEventListener("change", event => {
 		const wiring = event.target;
 		if (wiring.disabled || !["0", "1", "2"].includes(wiring.value)) return;
 		layVar[4] = wiring.value === "2" ? 1 : 0;
 		layVar[5] = wiring.value === "0" ? 0 : 1;
-		sendLayoutVariants();
-	});
-
-	document.querySelectorAll("[id*='buildtype']").forEach(el => {
-		el.addEventListener("change", function(event) {
-			sendCmd(CMD.SET_BUILDTYPE, nstr(event.target.value));
-			showRebootRecommendedBanner();
-			debugMessage(`buildtype${debugMessageReconfigured}`);
-		});
 	});
 
 	document.querySelectorAll("[id*='whitetype']").forEach(el => {

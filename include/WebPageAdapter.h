@@ -245,6 +245,12 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
             return;
         }
 #endif
+        if (basicSettingsLocked &&
+            (command == COMMAND_SET_CLOCK_TYPE ||
+             command == COMMAND_SET_LAYOUT_VARIANT ||
+             command == COMMAND_SET_BUILDTYPE))
+            return;
+
         G.param1 = 0;
 
         switch (command) {
