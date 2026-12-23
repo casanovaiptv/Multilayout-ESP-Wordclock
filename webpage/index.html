@@ -125,7 +125,7 @@
                 </li>
             </ul>
             <ul class="pure-menu-list menu-extra" id="menu-extra">
-                <li class="pure-menu-item"><a href="#" class="pure-menu-link" data-navigation="basic-settings"><svg aria-hidden="true"><use href="#screwdriver"/></svg><span data-i18next="basic-settings.h1"></span></a></li>
+                <li class="pure-menu-item" id="basic-settings-menu" hidden><a href="#" class="pure-menu-link" data-navigation="basic-settings"><svg aria-hidden="true"><use href="#screwdriver"/></svg><span data-i18next="basic-settings.h1"></span></a></li>
                 <li class="pure-menu-item"><a href="#" class="pure-menu-link" data-navigation="settings"><svg aria-hidden="true"><use href="#gear"/></svg><span data-i18next="settings.h1"></span></a></li>
                 <li class="pure-menu-item"><a href="#" class="pure-menu-link" data-navigation="smart-home"><svg aria-hidden="true"><use href="#light-bulb"/></svg><span data-i18next="smart-home.h1"></span></a></li>
                 <li class="pure-menu-item"><a href="#" class="pure-menu-link" data-navigation="about"><svg aria-hidden="true"><use href="#info"/></svg><span data-i18next="about.h1"></span></a></li>
@@ -986,10 +986,7 @@
                             <button type="button" class="pure-button" data-hardware-action="cancel" data-i18next="hardware.cancel"></button>
                         </div>
                     </div>
-                    <div class="hardware-actions ring-save">
-                        <button id="ring-apply" type="submit" class="pure-button" data-i18next="hardware.apply-ring" disabled></button>
-                        <output id="ring-status" aria-live="polite"></output>
-                    </div>
+                    <output id="ring-status" aria-live="polite"></output>
                 </form>
 
                 <form id="wps-form" class="box pure-form">
@@ -997,11 +994,19 @@
                     <label class="hardware-toggle"><input id="wps-enabled" type="checkbox"> <span data-i18next="hardware.wps-enable"></span></label>
                     <label class="hardware-select"><span data-i18next="hardware.pin"></span><input id="wps-pin" type="number" min="0" max="255" step="1" value="255" required></label>
                     <p class="hardware-note" data-i18next="hardware.wps-note"></p>
-                    <div class="hardware-actions ring-save">
-                        <button id="wps-apply" type="submit" class="pure-button" data-i18next="hardware.apply" disabled></button>
-                        <output id="wps-status" aria-live="polite"></output>
-                    </div>
                 </form>
+
+                <div class="box">
+                    <div class="hardware-actions">
+                        <button id="basic-save" type="button" class="pure-button" data-i18next="basic-settings.save" disabled></button>
+                        <output id="basic-status" aria-live="polite"></output>
+                    </div>
+                    <div class="basic-permanent">
+                        <h3 data-i18next="basic-settings.attention"></h3>
+                        <p id="basic-warning" data-i18next="basic-settings.warning"></p>
+                        <button id="basic-lock" type="button" class="pure-button basic-lock-button" aria-describedby="basic-warning" data-i18next="basic-settings.lock" disabled></button>
+                    </div>
+                </div>
             </section>
             <section class="pure-u-24-24 section section-smart-home">
                 <header class="header">

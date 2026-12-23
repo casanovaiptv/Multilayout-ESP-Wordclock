@@ -93,6 +93,7 @@ public:
     //------------------------------------------------------------------------------
     ClockType *getPointer(uint8_t type);
     void initLedStrip(uint8_t num);
+    void refreshActiveLayout();
     void initHardwareButtons();
     uint32_t getLuxValue() const { return lux; }
     float getAdcValue() const {

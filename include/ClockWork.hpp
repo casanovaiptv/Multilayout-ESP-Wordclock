@@ -1541,6 +1541,29 @@ void ClockWork::clearClockByProgInit() {
 // Loop Functions
 //------------------------------------------------------------------------------
 
+void ClockWork::refreshActiveLayout() {
+    led.clear();
+    led.show();
+    ClockType *next = getPointer(G.clockTypeDef);
+    const bool dimensionsChanged =
+        next->rowsWordMatrix() != usedClockType->rowsWordMatrix() ||
+        next->colsWordMatrix() != usedClockType->colsWordMatrix();
+    usedClockType = next;
+    if (dimensionsChanged) {
+        delete transition;
+        transition =
+            new Transition(next->rowsWordMatrix(), next->colsWordMatrix());
+    }
+    resetMinVariantIfNotAvailable();
+    checkForValidLanguageVariant();
+    initLedStrip(G.Colortype);
+    if (dimensionsChanged)
+        transition->init();
+    secondsFrame.reset();
+    G.progInit = true;
+    parametersChanged = true;
+}
+
 void ClockWork::loop(struct tm &tm) {
     unsigned long currentMillis = millis();
     countMillisSpeed += currentMillis - previousMillis;
@@ -1931,8 +1954,6 @@ void ClockWork::loop(struct tm &tm) {
             break;
         }
 
-        led.clear();
-        led.show();
         const uint8_t canonical =
             hardwareSettings::canonicalLayout(G.clockTypeDef);
         ClockType *next = getPointer(canonical);
@@ -1945,25 +1966,8 @@ void ClockWork::loop(struct tm &tm) {
             hardware.flags &= ~hardwareSettings::LegacyWiring;
         }
         G.clockTypeDef = canonical;
-        const bool dimensionsChanged =
-            next->rowsWordMatrix() != usedClockType->rowsWordMatrix() ||
-            next->colsWordMatrix() != usedClockType->colsWordMatrix();
-        usedClockType = next;
-        if (dimensionsChanged) {
-            delete transition;
-            transition =
-                new Transition(next->rowsWordMatrix(), next->colsWordMatrix());
-        }
-        resetMinVariantIfNotAvailable();
-        checkForValidLanguageVariant();
-        initLedStrip(G.Colortype);
-        if (dimensionsChanged)
-            transition->init();
-        secondsFrame.reset();
-        G.progInit = true;
+        refreshActiveLayout();
         eeprom::write();
-
-        parametersChanged = true;
         break;
     }
 

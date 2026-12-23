@@ -565,6 +565,7 @@ void setup() {
         setDefaultHardwarePins();
         i2cBus::setDefaultPins(G.i2cSdaPin, G.i2cSclPin);
 
+        eeprom::restoreBasicSettings();
         eeprom::write();
         Serial.println("EEPROM written");
     }

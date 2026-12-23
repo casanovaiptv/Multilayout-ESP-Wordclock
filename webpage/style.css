@@ -1105,6 +1105,39 @@ input:checked + .slider::before {
     margin-top: 0.9rem;
 }
 
+#basic-settings-menu[hidden] {
+    display: none;
+}
+
+.basic-permanent {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border: 2px solid var(--app-warning);
+    border-radius: 0.5rem;
+}
+
+.basic-permanent h3 {
+    margin-top: 0;
+    color: var(--app-warning);
+}
+
+.basic-permanent p {
+    color: var(--app-text);
+    line-height: 1.5;
+}
+
+.pure-button.basic-lock-button {
+    background: var(--app-warning);
+    border-color: var(--app-warning);
+    color: #242015;
+    white-space: normal;
+    font-weight: 700;
+}
+
+#basic-status {
+    color: var(--app-text);
+}
+
 .hardware-note {
     margin-block: 0.75rem;
     font-size: 0.9rem;
