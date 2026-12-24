@@ -58,6 +58,25 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" _site
           mkdir -p _site/install
           cp -a dist/webinstaller-esp32/. _site/install/
+      # Serve the exact release bytes over Pages with CORS. A later
+      # non-release build must not substitute a rebuilt image of the same version.
+      - name: Stage application images for browser-assisted OTA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASING: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[release-timegrid]') }}
+        run: |
+          set -euo pipefail
+          dst=_site/install/ota
+          mkdir -p "$dst"
+          if [[ "$RELEASING" == true ]]; then
+            tag="v$(jq -er .version _site/install/manifest.json)"
+            cp _site/install/firmware.bin "$dst/TimeGrid-ESP32-$tag.bin"
+            cp _site/install/esp32s3/firmware.bin "$dst/TimeGrid-ESP32-S3-$tag-Matter.bin"
+          else
+            tag="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+            [[ "$tag" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+            gh release download "$tag" -D "$dst" -p "TimeGrid-ESP32-$tag.bin" -p "TimeGrid-ESP32-S3-$tag-Matter.bin"
+          fi
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
 

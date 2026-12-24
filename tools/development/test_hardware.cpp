@@ -223,6 +223,22 @@ void testPermanentBasicSettings() {
     assert(hardware.supplyMa == 3100 && hardware.reserveMa == 400);
     assert(eeprom::write());
 
+    // Port 81 must leave the previous record intact on a failed save.
+    auto replacement = fixed;
+    replacement.ringOffset = (fixed.ringOffset + 1) % fixed.ringCount;
+    replacement = replacement.sealed();
+    Preferences::failWrite = true;
+    assert(!eeprom::storeBasicProfile(replacement));
+    Preferences::failWrite = false;
+    eeprom::read();
+    assert(permanentBasicSettings.checksum == fixed.checksum);
+    assert(eeprom::storeBasicProfile(replacement));
+    eeprom::read();
+    eeprom::restoreBasicSettings();
+    assert(basicSettingsLocked);
+    assert(hardware.ringOffset == replacement.ringOffset);
+    assert(hardware.supplyMa == 3100 && hardware.reserveMa == 400);
+
     // Corruption of the independent profile must not lock the UI.
     Preferences::data["tg-basic/profile"][5] ^= 1;
     eeprom::read();
