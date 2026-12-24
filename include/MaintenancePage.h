@@ -78,6 +78,9 @@ async function online(link){
  const release=await (await get('https://api.github.com/repos/'+repo+'/releases/latest')).json();
  const a=assetFor(release,link,state.chip===9);
  const tag=release.tag_name;
+ const current=state.version.split('.').map(Number),next=tag.slice(1).split('.').map(Number);
+ const diff=next.findIndex((v,i)=>v!==current[i]);
+ if(diff>=0&&next[diff]<current[diff]){say('Die installierte Version ist neuer als '+tag+'.');return;}
  if(!link&&tag==='v'+state.version){say('Version '+tag+' ist bereits installiert.');return;}
  if(!confirm(a.name+' installieren und neu starten?')){say('Abgebrochen.');return;}
  say('Lade '+a.name+' …');
