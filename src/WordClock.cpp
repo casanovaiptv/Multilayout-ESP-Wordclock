@@ -4,7 +4,6 @@
 #ifdef TIMEGRID_MATTER
 #include <mdns.h>
 #endif
-#include <HTTPUpdateServer.h>
 #include <Update.h>
 #include <WebServer.h>
 #include <WiFi.h>
@@ -50,7 +49,6 @@ WiFiClient client;
 
 //--OTA--
 WebServer httpServer(81);
-HTTPUpdateServer httpUpdater;
 //--OTA--
 
 // Timezone from
@@ -98,6 +96,7 @@ void deleteActiveLedStrip() {
 #include "WpsButton.h"
 
 #include "HardwareWeb.h"
+#include "Maintenance.h"
 
 namespace {
 constexpr uint16_t EEPROM_SIZE = 512;
@@ -584,6 +583,8 @@ void setup() {
         eeprom::write();
     }
 
+    // A locked NVS profile is authoritative, also after a maintenance edit.
+    eeprom::restoreBasicSettings();
     if (eeprom::migrateSettings())
         eeprom::write();
 
@@ -675,11 +676,7 @@ void setup() {
     diagnostics::routes(httpServer);
 #endif
 
-#if WEB_PROTECTED
-    httpUpdater.setup(&httpServer, WEB_USER, WEB_PASSWORD);
-#else
-    httpUpdater.setup(&httpServer);
-#endif
+    maintenance::routes();
     httpServer.onNotFound([]() {
         // redirect port 81 not found pages to port 80
         httpServer.sendHeader(

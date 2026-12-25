@@ -200,10 +200,7 @@ basicSettings::Profile captureBasicSettings() {
     return profile.sealed();
 }
 
-bool lockBasicSettings() {
-    if (basicSettingsLocked)
-        return true;
-    const auto record = captureBasicSettings();
+bool storeBasicProfile(const basicSettings::Profile &record) {
     if (!record.storedValid() || !isValidClockTypeDef(record.layout))
         return false;
     Preferences prefs;
@@ -217,6 +214,10 @@ bool lockBasicSettings() {
         basicSettingsLocked = true;
     }
     return ok;
+}
+
+bool lockBasicSettings() {
+    return basicSettingsLocked || storeBasicProfile(captureBasicSettings());
 }
 
 void restoreBasicSettings() {
