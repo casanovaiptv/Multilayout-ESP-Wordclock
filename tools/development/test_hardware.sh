@@ -94,3 +94,8 @@ HEADER
 "${CXX:-g++}" -std=c++11 -g -fsanitize=undefined -I "$test_dir" -I include \
     tools/development/test_hardware.cpp -o "$test_dir/test"
 "$test_dir/test"
+for target in ESP32 ESP32S3 ESP32C3 TIMEGRID_MATTER; do
+    "${CXX:-g++}" -std=c++11 -I include -D"CONFIG_IDF_TARGET_$target" -D"$target" \
+        tools/development/test_image81.cpp -o "$test_dir/check81"
+    "$test_dir/check81"
+done

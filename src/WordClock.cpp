@@ -4,7 +4,6 @@
 #ifdef TIMEGRID_MATTER
 #include <mdns.h>
 #endif
-#include <HTTPUpdateServer.h>
 #include <Update.h>
 #include <WebServer.h>
 #include <WiFi.h>
@@ -50,7 +49,7 @@ WiFiClient client;
 
 //--OTA--
 WebServer httpServer(81);
-HTTPUpdateServer httpUpdater;
+
 //--OTA--
 
 // Timezone from
@@ -372,6 +371,8 @@ bool updateWpsDisplay() {
     return state != WpsButton::State::Idle;
 }
 
+#include "Service81.h"
+
 void setup() {
 #ifdef WC_DIAGNOSTICS
     diagnostics::begin();
@@ -675,11 +676,7 @@ void setup() {
     diagnostics::routes(httpServer);
 #endif
 
-#if WEB_PROTECTED
-    httpUpdater.setup(&httpServer, WEB_USER, WEB_PASSWORD);
-#else
-    httpUpdater.setup(&httpServer);
-#endif
+    service81::routes();
     httpServer.onNotFound([]() {
         // redirect port 81 not found pages to port 80
         httpServer.sendHeader(

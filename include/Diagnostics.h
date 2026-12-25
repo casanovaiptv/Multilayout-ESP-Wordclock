@@ -171,8 +171,8 @@ static void emitLine(WebServer &server, const Entry &entry, String &chunk) {
 }
 
 static void routes(WebServer &server) {
-    const char *headers[] = {"X-WC-Clear"};
-    server.collectHeaders(headers, 1);
+    const char *headers[] = {"X-WC-Clear", "X-TimeGrid"};
+    server.collectHeaders(headers, 2);
     server.on("/diagnose", HTTP_GET, [&server]() {
         if (allowed(server))
             server.send_P(200, "text/html; charset=utf-8", page);

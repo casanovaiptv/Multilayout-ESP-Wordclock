@@ -200,11 +200,9 @@ basicSettings::Profile captureBasicSettings() {
     return profile.sealed();
 }
 
-bool lockBasicSettings() {
-    if (basicSettingsLocked)
-        return true;
-    const auto record = captureBasicSettings();
-    if (!record.storedValid() || !isValidClockTypeDef(record.layout))
+bool saveBasicSettings(const basicSettings::Profile &record) {
+    if (!record.storedValid() || !isValidClockTypeDef(record.layout) ||
+        hardwareSettings::canonicalLayout(record.layout) != record.layout)
         return false;
     Preferences prefs;
     if (!prefs.begin("tg-basic", false))
@@ -217,6 +215,10 @@ bool lockBasicSettings() {
         basicSettingsLocked = true;
     }
     return ok;
+}
+
+bool lockBasicSettings() {
+    return basicSettingsLocked || saveBasicSettings(captureBasicSettings());
 }
 
 void restoreBasicSettings() {

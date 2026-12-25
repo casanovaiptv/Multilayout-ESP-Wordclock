@@ -26,6 +26,9 @@ def package_board(env, family, directory, boot_offset, chip_id, flash_size):
     firmware = read_image(build / "firmware.bin")
     if version.encode("ascii") + b"\0" not in firmware:
         raise SystemExit(f"{env}: firmware version does not match manifest {version}")
+    variant = "Matter" if env == "ESP32S3Matter" else "Standard"
+    if f"TG81:{family}-{variant}!".encode() not in firmware:
+        raise SystemExit(f"{env}: OTA target marker missing")
     firmware_name = "firmware.bin"
     if family == "ESP32-S3":
         firmware_name = f"firmware-{hashlib.sha256(firmware).hexdigest()[:16]}.bin"
@@ -61,6 +64,11 @@ def package_board(env, family, directory, boot_offset, chip_id, flash_size):
     directory.mkdir(parents=True, exist_ok=True)
     for name, contents, _ in images:
         (directory / name).write_bytes(contents)
+    # Same bytes as the release assets, served with GitHub Pages CORS.
+    if env == "ESP32":
+        (output / f"TimeGrid-ESP32-v{version}.bin").write_bytes(firmware)
+    elif env == "ESP32S3Matter":
+        (output / f"TimeGrid-ESP32-S3-v{version}-Matter.bin").write_bytes(firmware)
     if firmware_name != "firmware.bin":
         (directory / "firmware.bin").write_bytes(firmware)
     manifest = {

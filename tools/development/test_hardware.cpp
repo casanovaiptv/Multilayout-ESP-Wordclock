@@ -193,6 +193,19 @@ void testPermanentBasicSettings() {
     assert(basicSettingsLocked);
     assert(permanentBasicSettings.storedValid());
     const auto fixed = permanentBasicSettings;
+    auto edited = fixed;
+    edited.ringOffset = 11;
+    assert(!eeprom::saveBasicSettings(edited));
+    Preferences::failWrite = true;
+    assert(!eeprom::saveBasicSettings(edited.sealed()));
+    assert(permanentBasicSettings.ringOffset == fixed.ringOffset);
+    Preferences::failWrite = false;
+    assert(eeprom::saveBasicSettings(edited.sealed()));
+    eeprom::read();
+    eeprom::restoreBasicSettings();
+    assert(basicSettingsLocked && hardware.ringOffset == 11);
+    assert(eeprom::saveBasicSettings(fixed));
+    eeprom::restoreBasicSettings();
 
     // Normal operation can change the power limit without changing the
     // permanent profile. The main-screen seconds mode is not frozen either.
