@@ -269,6 +269,7 @@
 		"TRANSLATION_ES": "readonly",
 		"TRANSLATION_HU": "readonly",
 		"TRANSLATION_RU": "readonly",
+		"TRANSLATION_TR": "readonly",
 		"i18next": "readonly",
 		"isLocalEnvironment": "readonly"
 	}
