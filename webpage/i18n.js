@@ -10,6 +10,7 @@ i18next.init({
 	},
 	fallbackLng: ["en"],
 	resources: {
+		tr: { translation: TRANSLATION_TR },
 		en: {
 			translation: TRANSLATION_EN_US
 		},
@@ -44,6 +45,16 @@ i18next.on("languageChanged", () => {
 	applyLanguageToAnnotatedElements();
 });
 
+function layoutLabel(key, translated) {
+	const code = key.split(".").pop().split("-")[0].toUpperCase();
+	const country = code === "EN" ? "GB" : code;
+	const flag = String.fromCodePoint(127397 + country.charCodeAt(0), 127397 + country.charCodeAt(1));
+	const dialect = key.endsWith("-bayerisch") ? "Bayerisch" : key.endsWith("-schwaebisch") ? "Schwäbisch" : "";
+	const variant = translated.replace(/^.*?(?:10|11)\s*[x×X]\s*(?:11|10)/, "").trim();
+	return flag + " " + country + (dialect ? " (" + dialect + ")" : "") + " 11 × 10" +
+		(!dialect && variant && variant !== translated ? " " + variant : "");
+}
+
 /**
  * Searches for all annotated HTML elements (with the attribute `data-i18next`) and writes translated text to the
  * innerHTML of this element. The translation key is the value of the attribute `data-i18next`.
@@ -51,7 +62,12 @@ i18next.on("languageChanged", () => {
 function applyLanguageToAnnotatedElements() {
 	document.querySelectorAll("[data-i18next]")
 		.forEach((element) => {
-			element.innerHTML = i18next.t(element.dataset.i18next);
+			const key = element.dataset.i18next;
+			if (element.tagName === "OPTION" && /^view\.front\.[a-z]{2}-10-11/.test(key)) {
+				element.textContent = layoutLabel(key, i18next.t(key));
+			} else {
+				element.innerHTML = i18next.t(key);
+			}
 		});
 }
 
