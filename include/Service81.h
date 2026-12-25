@@ -71,7 +71,7 @@ let file=el('file').files[0],name=file?.name,source;
 if(remote){
 const u=new URL(el('url').value.trim());
 const match=u.pathname.match(/^\/casanovaiptv\/Multilayout-ESP-Wordclock\/releases\/download\/(v[0-9.]+)\/(TimeGrid-ESP32(?:-S3)?-v[0-9.]+(?:-Matter)?\.bin)$/);
-if(u.origin!=='https://github.com'||!match||!match[2].includes('-'+match[1]+'.')&&!match[2].includes('-'+match[1]+'-'))throw Error('Ungültiger Time-Grid-Release-Link.');
+if(u.origin!=='https://github.com'||!match||!['TimeGrid-ESP32-'+match[1]+'.bin','TimeGrid-ESP32-S3-'+match[1]+'-Matter.bin'].includes(match[2]))throw Error('Ungültiger Time-Grid-Release-Link.');
 name=match[2];source='https://casanovaiptv.github.io/Multilayout-ESP-Wordclock/install/'+name;
 }
 if(!name||!name.endsWith('.bin'))throw Error('Bitte eine BIN-Datei auswählen.');
