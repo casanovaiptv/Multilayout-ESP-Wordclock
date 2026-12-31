@@ -12,7 +12,7 @@
 #define LED_PIN 4 // GPIO 3 is a strapping pin on the S3.
 #define LDR_PIN 7 // Time Grid S3 PCB ADC1 input
 #else
-#define LED_PIN 3 // Use direct pin number
+#define LED_PIN 3  // Use direct pin number
 #define LDR_PIN A0 // Preserve existing board mapping
 #endif
 // Use GPIO 0-39, or 255 to disable an individual hardware button.
