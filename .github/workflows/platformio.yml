@@ -59,3 +59,19 @@ jobs:
                 print(line, file=summary)
             print("Net change includes the NVS and cleanup changes, not solely layout removal.", file=summary)
         PYTHON
+    - name: Upload validated firmware package
+      uses: actions/upload-artifact@v4
+      with:
+        name: time-grid-firmware
+        path: dist/webinstaller-esp32/
+        if-no-files-found: error
+    - name: Upload application binaries
+      uses: actions/upload-artifact@v4
+      with:
+        name: time-grid-application-binaries
+        path: |
+          .pio/build/ESP32/firmware.bin
+          .pio/build/ESP32S3/firmware.bin
+          .pio/build/ESP32S3Matter/firmware.bin
+        if-no-files-found: error
+        include-hidden-files: true
