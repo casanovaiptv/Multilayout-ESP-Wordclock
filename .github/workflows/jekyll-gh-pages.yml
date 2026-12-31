@@ -117,6 +117,8 @@ jobs:
             --title "Time Grid ${version}" --notes-file - <<'NOTES'
           Nach einer Neuinstallation ist der WPS-Taster beim ESP32 und beim ESP32-S3 auf GPIO 21 aktiviert. Bei Updates werden gespeicherte Einstellungen übernommen.
 
+          ESP32-S3: LDR-Eingang auf GPIO 7 festgelegt. Klassischer ESP32 unverändert.
+
           Verfügbar für den klassischen ESP32 und den ESP32-S3 N16R8 mit Matter über WLAN. Für die Erstinstallation den [Web-Installer](https://casanovaiptv.github.io/Multilayout-ESP-Wordclock/install/) verwenden. Die einzelnen BIN-Dateien sind Anwendungsimages für Adresse `0x10000` bei passender vorhandener Partitionierung.
 
           Der Matter-Build verwendet Testzertifikate. Für die Kopplung in Home Assistant ist **Enable test-net DCL usage** im Matter Server erforderlich.
