@@ -67,7 +67,7 @@ void ClockWork::loopAutoBrightLogic() {
         maximum value of 1023 has to be applied in any case in order to avoid
         division by zero (analogRead is 0-1023)!
         */
-        uint16_t adcValue = analogRead(A0);
+        uint16_t adcValue = analogRead(LDR_PIN);
         if (adcValue > 980) {
             adcValue = 980;
         }
